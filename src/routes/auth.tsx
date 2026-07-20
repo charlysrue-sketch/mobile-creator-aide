@@ -46,8 +46,9 @@ function AuthPage() {
         if (error) throw error;
         setMessage("Revisa tu correo para confirmar tu cuenta.");
       }
-    } catch (err: any) {
-      setError(err?.message ?? "Ocurrió un error.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Ocurrió un error.";
+      setError(message);
     } finally {
       setLoading(false);
     }
