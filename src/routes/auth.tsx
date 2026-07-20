@@ -64,8 +64,9 @@ function AuthPage() {
       if (result.error) throw result.error;
       if (result.redirected) return;
       navigate({ to: "/dashboard" });
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo iniciar sesión con Google.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "No se pudo iniciar sesión con Google.";
+      setError(message);
       setLoading(false);
     }
   }
