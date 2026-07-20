@@ -133,6 +133,14 @@ function AuthPage() {
             {isLogin ? "Iniciar sesión" : "Crear cuenta"}
             <ArrowRight className="h-4 w-4" />
           </button>
+
+          {isLogin && (
+            <div className="mt-3 text-center">
+              <Link to="/reset-password" className="text-sm font-medium text-primary hover:underline">
+                ¿Olvidaste tu contraseña?
+              </Link>
+            </div>
+          )}
         </form>
 
         <div className="relative my-6">
