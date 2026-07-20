@@ -1,0 +1,171 @@
+import { createFileRoute, useNavigate, redirect } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowLeft, Calendar, DollarSign, Tag, FileText } from "lucide-react";
+import { createTransaction, getCategories } from "@/lib/finance.functions";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/transactions/new")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw redirect({ to: "/auth" });
+    return { user: data.user };
+  },
+  component: NewTransactionPage,
+});
+
+function NewTransactionPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [type, setType] = useState<"income" | "expense">("expense");
+  const [categoryId, setCategoryId] = useState("");
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(),
+  });
+
+  const filteredCategories = (categories ?? []).filter((c: any) => c.type === type);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    setError(null);
+
+    try {
+      await createTransaction({
+        data: {
+          category_id: categoryId,
+          type,
+          amount: Number(amount),
+          description: description || null,
+          date,
+        },
+      });
+      queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      navigate({ to: "/transactions" });
+    } catch (err: any) {
+      setError(err?.message ?? "No se pudo guardar el movimiento.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background">
+      <header className="safe-top flex items-center gap-3 bg-primary px-4 pb-4 pt-6 text-primary-foreground">
+        <button onClick={() => navigate({ to: "/transactions" })} className="grid h-8 w-8 place-items-center rounded-full bg-white/15">
+          <ArrowLeft className="h-5 w-5" />
+        </button>
+        <h1 className="text-lg font-semibold">Nuevo movimiento</h1>
+      </header>
+
+      <form onSubmit={handleSubmit} className="mx-auto w-full max-w-md px-4 py-6">
+        <div className="grid grid-cols-2 gap-3 rounded-2xl bg-card p-2 shadow-sm">
+          <button
+            type="button"
+            onClick={() => setType("income")}
+            className={`rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+              type === "income" ? "bg-income text-white" : "text-muted-foreground"
+            }`}
+          >
+            Ingreso
+          </button>
+          <button
+            type="button"
+            onClick={() => setType("expense")}
+            className={`rounded-xl py-2.5 text-sm font-semibold transition-colors ${
+              type === "expense" ? "bg-expense text-white" : "text-muted-foreground"
+            }`}
+          >
+            Gasto
+          </button>
+        </div>
+
+        <div className="mt-6 space-y-4">
+          <label className="block">
+            <span className="text-sm font-medium text-foreground">Monto</span>
+            <div className="relative mt-1">
+              <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="number"
+                step="0.01"
+                min="0.01"
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                placeholder="0.00"
+              />
+            </div>
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-foreground">Categoría</span>
+            <div className="relative mt-1">
+              <Tag className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <select
+                required
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="w-full appearance-none rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+              >
+                <option value="">Selecciona una categoría</option>
+                {filteredCategories.map((c: any) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-foreground">Fecha</span>
+            <div className="relative mt-1">
+              <Calendar className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="date"
+                required
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+              />
+            </div>
+          </label>
+
+          <label className="block">
+            <span className="text-sm font-medium text-foreground">Descripción (opcional)</span>
+            <div className="relative mt-1">
+              <FileText className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="text"
+                maxLength={200}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                placeholder="Ej. Cena de negocios"
+              />
+            </div>
+          </label>
+        </div>
+
+        {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
+
+        <button
+          type="submit"
+          disabled={saving || !categoryId}
+          className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
+        >
+          {saving ? "Guardando..." : "Guardar movimiento"}
+        </button>
+      </form>
+    </div>
+  );
+}
