@@ -41,8 +41,9 @@ function ResetPasswordPage() {
       if (error) throw error;
       setSuccess(true);
       setTimeout(() => navigate({ to: "/auth" }), 2000);
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo actualizar la contraseña.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "No se pudo actualizar la contraseña.";
+      setError(message);
     } finally {
       setLoading(false);
     }
