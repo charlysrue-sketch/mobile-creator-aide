@@ -7,15 +7,7 @@ export const getRouter = () => {
 
   const router = createRouter({
     routeTree,
-    context: {
-      queryClient,
-      auth: {
-        user: null,
-        session: null,
-        isLoading: true,
-        signOut: async () => {},
-      },
-    },
+    context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
   });
