@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Shield, Smartphone, TrendingUp } from "lucide-react";
+import type { ComponentType } from "react";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
