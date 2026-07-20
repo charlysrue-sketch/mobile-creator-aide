@@ -83,11 +83,19 @@ function BudgetPage() {
 
       <main className="mx-auto w-full max-w-md px-4 pt-5">
         <div className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm">
-          <button onClick={prevMonth} className="grid h-8 w-8 place-items-center rounded-full bg-muted text-foreground">
+          <button
+            onClick={prevMonth}
+            className="grid h-8 w-8 place-items-center rounded-full bg-muted text-foreground"
+          >
             <ChevronLeft className="h-5 w-5" />
           </button>
-          <span className="font-semibold capitalize text-foreground">{formatYearMonth(yearMonth)}</span>
-          <button onClick={nextMonth} className="grid h-8 w-8 place-items-center rounded-full bg-muted text-foreground">
+          <span className="font-semibold capitalize text-foreground">
+            {formatYearMonth(yearMonth)}
+          </span>
+          <button
+            onClick={nextMonth}
+            className="grid h-8 w-8 place-items-center rounded-full bg-muted text-foreground"
+          >
             <ChevronRight className="h-5 w-5" />
           </button>
         </div>
@@ -112,7 +120,8 @@ function BudgetPage() {
                       <div>
                         <p className="font-medium text-foreground">{c.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          Gastado {formatCurrency(spent)} {limit > 0 ? `de ${formatCurrency(limit)}` : ""}
+                          Gastado {formatCurrency(spent)}{" "}
+                          {limit > 0 ? `de ${formatCurrency(limit)}` : ""}
                         </p>
                       </div>
                     </div>
@@ -129,7 +138,10 @@ function BudgetPage() {
 
                   {limit > 0 && (
                     <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
-                      <div className={`h-full transition-all ${percent >= 100 ? "bg-expense" : "bg-primary"}`} style={{ width: `${percent}%` }} />
+                      <div
+                        className={`h-full transition-all ${percent >= 100 ? "bg-expense" : "bg-primary"}`}
+                        style={{ width: `${percent}%` }}
+                      />
                     </div>
                   )}
 

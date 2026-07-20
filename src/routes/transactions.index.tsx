@@ -28,7 +28,9 @@ function TransactionsListPage() {
     queryFn: () => getCategories(),
   });
 
-  const filtered = (transactions ?? []).filter((t) => (filter === "all" ? true : t.type === filter));
+  const filtered = (transactions ?? []).filter((t) =>
+    filter === "all" ? true : t.type === filter,
+  );
 
   async function handleDelete(id: string) {
     await deleteTransaction({ data: id });
@@ -50,7 +52,9 @@ function TransactionsListPage() {
               key={key}
               onClick={() => setFilter(key)}
               className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-                filter === key ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
+                filter === key
+                  ? "bg-primary text-primary-foreground"
+                  : "bg-muted text-muted-foreground"
               }`}
             >
               {label}
@@ -60,25 +64,38 @@ function TransactionsListPage() {
 
         <div className="mt-4 space-y-3">
           {filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">No hay movimientos en este filtro.</p>
+            <p className="py-8 text-center text-sm text-muted-foreground">
+              No hay movimientos en este filtro.
+            </p>
           ) : (
             filtered.map((t) => (
-              <div key={t.id} className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm">
+              <div
+                key={t.id}
+                className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm"
+              >
                 <div className="flex items-center gap-3">
                   <div
                     className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${t.type === "income" ? "bg-income/10 text-income" : "bg-expense/10 text-expense"}`}
                   >
-                    {t.type === "income" ? <ArrowUpRight className="h-5 w-5" /> : <ArrowDownRight className="h-5 w-5" />}
+                    {t.type === "income" ? (
+                      <ArrowUpRight className="h-5 w-5" />
+                    ) : (
+                      <ArrowDownRight className="h-5 w-5" />
+                    )}
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">
-                      {t.description || categories?.find((c: Category) => c.id === t.category_id)?.name || "Movimiento"}
+                      {t.description ||
+                        categories?.find((c: Category) => c.id === t.category_id)?.name ||
+                        "Movimiento"}
                     </p>
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <p className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>
+                  <p
+                    className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}
+                  >
                     {t.type === "income" ? "+" : "-"}
                     {formatCurrency(t.amount)}
                   </p>
