@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Wallet, PieChart, Shield, Smartphone } from "lucide-react";
+import { ArrowRight, Shield, Smartphone, TrendingUp } from "lucide-react";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -8,55 +8,68 @@ export const Route = createFileRoute("/")({
 function LandingPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="safe-top px-6 py-6">
+      <header className="safe-top px-6 py-5">
         <div className="mx-auto flex max-w-md items-center justify-between">
-          <span className="text-xl font-bold tracking-tight text-primary">MiFin</span>
-          <Link
-            to="/auth"
-            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-          >
+          <div className="flex items-center gap-2 text-primary">
+            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
+              <TrendingUp className="h-5 w-5" />
+            </div>
+            <span className="font-semibold">Finanzas</span>
+          </div>
+          <Link to="/auth" className="text-sm font-medium text-foreground">
             Entrar
           </Link>
         </div>
       </header>
 
-      <main className="flex flex-1 flex-col items-center justify-center px-6 pb-24">
-        <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-6 grid h-20 w-20 place-items-center rounded-3xl bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-            <Wallet className="h-10 w-10" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Tu dinero, bajo control
-          </h1>
-          <p className="mt-4 text-base text-muted-foreground">
-            Registra ingresos y gastos, visualiza tu balance y mantén un presupuesto mensual desde tu teléfono.
-          </p>
+      <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-12 pt-8 text-center">
+        <h1 className="text-4xl font-bold leading-tight tracking-tight text-foreground">
+          Tu dinero, <span className="text-primary">bajo control</span>
+        </h1>
+        <p className="mt-4 text-base text-muted-foreground">
+          Registra ingresos y gastos por categoría, establece presupuestos mensuales y visualiza tu balance en cualquier momento.
+        </p>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 text-left">
-            <FeatureCard icon={<PieChart className="h-5 w-5" />} title="Resumen claro" text="Balance e historial siempre a mano." />
-            <FeatureCard icon={<Shield className="h-5 w-5" />} title="Tus datos" text="Cada cuenta solo ve su información." />
-            <FeatureCard icon={<Smartphone className="h-5 w-5" />} title="Instalable" text="Añádela a la pantalla de inicio." />
-            <FeatureCard icon={<Wallet className="h-5 w-5" />} title="Presupuestos" text="Controla tus gastos por categoría." />
-          </div>
-
+        <div className="mt-8 flex flex-col gap-3">
           <Link
             to="/auth"
-            className="mt-10 inline-flex w-full items-center justify-center rounded-2xl bg-primary py-4 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/20"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Empezar gratis
+            Crear cuenta gratis
+            <ArrowRight className="h-5 w-5" />
+          </Link>
+          <Link
+            to="/auth"
+            className="inline-flex items-center justify-center rounded-xl border border-input bg-background px-6 py-4 text-base font-semibold text-foreground transition-colors hover:bg-accent"
+          >
+            Ya tengo cuenta
           </Link>
         </div>
+
+        <div className="mt-12 grid gap-4">
+          <FeatureCard icon={Smartphone} title="App para tu teléfono" description="Instálala en Android o iOS desde el navegador." />
+          <FeatureCard icon={Shield} title="Tus datos seguros" description="Cada usuario accede solo a su información con cuenta protegida." />
+          <FeatureCard icon={TrendingUp} title="Presupuestos claros" description="Sigue tus gastos por categoría y no te pases del límite." />
+        </div>
       </main>
+
+      <footer className="py-6 text-center text-xs text-muted-foreground">
+        Finanzas Personales — creado con Lovable
+      </footer>
     </div>
   );
 }
 
-function FeatureCard({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+function FeatureCard({ icon: Icon, title, description }: { icon: any; title: string; description: string }) {
   return (
-    <div className="rounded-2xl bg-card p-4 shadow-sm">
-      <div className="mb-3 text-primary">{icon}</div>
-      <h3 className="font-semibold text-foreground">{title}</h3>
-      <p className="mt-1 text-sm text-muted-foreground">{text}</p>
+    <div className="flex items-start gap-4 rounded-2xl bg-card p-4 text-left shadow-sm">
+      <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">
+        <Icon className="h-5 w-5" />
+      </div>
+      <div>
+        <h3 className="font-semibold text-foreground">{title}</h3>
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      </div>
     </div>
   );
 }
