@@ -6,6 +6,7 @@ import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
@@ -16,6 +17,9 @@ export const Route = createFileRoute("/dashboard")({
   },
   component: DashboardPage,
 });
+
+type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
+type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function DashboardPage() {
   const { user } = useAuth();
@@ -32,11 +36,11 @@ function DashboardPage() {
   });
 
   const income = (transactions ?? []).reduce(
-    (sum: number, t: any) => (t.type === "income" ? sum + t.amount : sum),
+    (sum: number, t: Transaction) => (t.type === "income" ? sum + t.amount : sum),
     0,
   );
   const expense = (transactions ?? []).reduce(
-    (sum: number, t: any) => (t.type === "expense" ? sum + t.amount : sum),
+    (sum: number, t: Transaction) => (t.type === "expense" ? sum + t.amount : sum),
     0,
   );
   const balance = income - expense;
@@ -84,27 +88,20 @@ function DashboardPage() {
           {recentTransactions.length === 0 ? (
             <EmptyState />
           ) : (
-            recentTransactions.map((t: any) => (
-              <div
-                key={t.id}
-                className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm"
-              >
+            recentTransactions.map((t) => (
+              <div key={t.id} className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm">
                 <div className="flex items-center gap-3">
                   <div className="grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">
                     <Receipt className="h-5 w-5" />
                   </div>
                   <div>
                     <p className="font-medium text-foreground">
-                      {t.description ||
-                        categories?.find((c: any) => c.id === t.category_id)?.name ||
-                        "Movimiento"}
+                      {t.description || categories?.find((c: Category) => c.id === t.category_id)?.name || "Movimiento"}
                     </p>
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
                 </div>
-                <p
-                  className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}
-                >
+                <p className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>
                   {t.type === "income" ? "+" : "-"}
                   {formatCurrency(t.amount)}
                 </p>
