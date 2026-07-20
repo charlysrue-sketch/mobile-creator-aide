@@ -49,7 +49,7 @@ function TransactionsPage() {
 
       <main className="mx-auto w-full max-w-md px-4 pt-5">
         <div className="flex items-center gap-2 overflow-x-auto pb-2">
-          {[ ["all", "Todos"], ["income", "Ingresos"], ["expense", "Gastos"] ] as const).map(([key, label]) => (
+          {([["all", "Todos"], ["income", "Ingresos"], ["expense", "Gastos"]] as const).map(([key, label]) => (
             <button
               key={key}
               onClick={() => setFilter(key)}
