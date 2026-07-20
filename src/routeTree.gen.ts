@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BudgetRouteImport } from './routes/budget'
+import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TransactionsNewRouteImport } from './routes/transactions.new'
 
@@ -30,6 +31,11 @@ const BudgetRoute = BudgetRouteImport.update({
   path: '/budget',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
@@ -43,6 +49,7 @@ const TransactionsNewRoute = TransactionsNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/budget': typeof BudgetRoute
   '/dashboard': typeof DashboardRoute
   '/transactions': typeof TransactionsRouteWithChildren
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/budget': typeof BudgetRoute
   '/dashboard': typeof DashboardRoute
   '/transactions': typeof TransactionsRouteWithChildren
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
   '/budget': typeof BudgetRoute
   '/dashboard': typeof DashboardRoute
   '/transactions': typeof TransactionsRouteWithChildren
@@ -67,15 +76,23 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/auth'
     | '/budget'
     | '/dashboard'
     | '/transactions'
     | '/transactions/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/budget' | '/dashboard' | '/transactions' | '/transactions/new'
+  to:
+    | '/'
+    | '/auth'
+    | '/budget'
+    | '/dashboard'
+    | '/transactions'
+    | '/transactions/new'
   id:
     | '__root__'
     | '/'
+    | '/auth'
     | '/budget'
     | '/dashboard'
     | '/transactions'
@@ -84,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthRoute: typeof AuthRoute
   BudgetRoute: typeof BudgetRoute
   DashboardRoute: typeof DashboardRoute
   TransactionsRoute: typeof TransactionsRouteWithChildren
@@ -110,6 +128,13 @@ declare module '@tanstack/react-router' {
       path: '/budget'
       fullPath: '/budget'
       preLoaderRoute: typeof BudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -143,6 +168,7 @@ const TransactionsRouteWithChildren = TransactionsRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthRoute: AuthRoute,
   BudgetRoute: BudgetRoute,
   DashboardRoute: DashboardRoute,
   TransactionsRoute: TransactionsRouteWithChildren,
