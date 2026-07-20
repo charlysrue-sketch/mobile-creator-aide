@@ -4,10 +4,13 @@ import { useState } from "react";
 import { ArrowLeft, Calendar, DollarSign, Tag, FileText } from "lucide-react";
 import { createTransaction, getCategories } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
+import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/transactions/new")({
   component: NewTransactionPage,
 });
+
+type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function NewTransactionPage() {
   const navigate = useNavigate();
@@ -25,7 +28,7 @@ function NewTransactionPage() {
     queryFn: () => getCategories(),
   });
 
-  const filteredCategories = (categories ?? []).filter((c: any) => c.type === type);
+  const filteredCategories = (categories ?? []).filter((c) => c.type === type);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -44,8 +47,9 @@ function NewTransactionPage() {
       });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       navigate({ to: "/transactions" });
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo guardar el movimiento.");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "No se pudo guardar el movimiento.";
+      setError(message);
     } finally {
       setSaving(false);
     }
@@ -113,7 +117,7 @@ function NewTransactionPage() {
                   className="w-full appearance-none rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Selecciona una categoría</option>
-                  {filteredCategories.map((c: any) => (
+                  {filteredCategories.map((c: Category) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
