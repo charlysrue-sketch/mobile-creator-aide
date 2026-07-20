@@ -1,0 +1,131 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { createClient } from "@supabase/supabase-js";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
+
+const transactionSchema = z.object({
+  category_id: z.string().uuid(),
+  type: z.enum(["income", "expense"]),
+  amount: z.number().positive(),
+  description: z.string().max(200).optional().nullable(),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+const yearMonthSchema = z.string().regex(/^\d{4}-\d{2}$/);
+
+export const getCategories = createServerFn({ method: "GET" }).handler(async () => {
+  const supabase = createClient<Database>(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    {
+      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+    },
+  );
+  const { data, error } = await supabase.from("categories").select("*").order("name");
+  if (error) throw error;
+  return data ?? [];
+});
+
+export const getTransactions = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { yearMonth?: string }) =>
+    z.object({ yearMonth: yearMonthSchema.optional() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    let query = context.supabase
+      .from("transactions")
+      .select("*")
+      .eq("user_id", context.userId)
+      .order("date", { ascending: false });
+
+    if (data.yearMonth) {
+      query = query.gte("date", `${data.yearMonth}-01`).lt("date", nextMonth(data.yearMonth));
+    }
+
+    const { data: rows, error } = await query;
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+export const createTransaction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => transactionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("transactions").insert({
+      user_id: context.userId,
+      category_id: data.category_id,
+      type: data.type,
+      amount: data.amount,
+      description: data.description,
+      date: data.date,
+    });
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const deleteTransaction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: string) => z.string().uuid().parse(input))
+  .handler(async ({ data: id, context }) => {
+    const { error } = await context.supabase
+      .from("transactions")
+      .delete()
+      .eq("id", id)
+      .eq("user_id", context.userId);
+    if (error) throw error;
+    return { ok: true };
+  });
+
+export const getBudgets = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { yearMonth?: string }) =>
+    z.object({ yearMonth: yearMonthSchema.optional() }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const yearMonth = data.yearMonth ?? currentYearMonth();
+    const { data: rows, error } = await context.supabase
+      .from("monthly_budgets")
+      .select("*")
+      .eq("user_id", context.userId)
+      .eq("year_month", yearMonth);
+    if (error) throw error;
+    return rows ?? [];
+  });
+
+export const upsertBudget = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        category_id: z.string().uuid(),
+        year_month: yearMonthSchema,
+        amount: z.number().nonnegative(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("monthly_budgets").upsert(
+      {
+        user_id: context.userId,
+        category_id: data.category_id,
+        year_month: data.year_month,
+        amount: data.amount,
+      },
+      { onConflict: "user_id, category_id, year_month" },
+    );
+    if (error) throw error;
+    return { ok: true };
+  });
+
+function currentYearMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function nextMonth(yearMonth: string): string {
+  const [year, month] = yearMonth.split("-").map(Number);
+  const date = new Date(year, month - 1);
+  date.setMonth(date.getMonth() + 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-01`;
+}
