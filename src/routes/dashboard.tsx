@@ -1,0 +1,126 @@
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { getTransactions, getCategories } from "@/lib/finance.functions";
+import { formatCurrency } from "@/lib/utils";
+import { MobileNav } from "@/components/mobile-nav";
+import { supabase } from "@/integrations/supabase/client";
+
+export const Route = createFileRoute("/dashboard")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw redirect({ to: "/auth" });
+    return { user: data.user };
+  },
+  component: DashboardPage,
+});
+
+function DashboardPage() {
+  const { user } = useAuth();
+  const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+
+  const { data: transactions } = useQuery({
+    queryKey: ["transactions", yearMonth],
+    queryFn: () => getTransactions({ data: { yearMonth } }),
+  });
+
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(),
+  });
+
+  const income = (transactions ?? []).reduce((sum: number, t: any) => (t.type === "income" ? sum + t.amount : sum), 0);
+  const expense = (transactions ?? []).reduce((sum: number, t: any) => (t.type === "expense" ? sum + t.amount : sum), 0);
+  const balance = income - expense;
+
+  const recentTransactions = (transactions ?? []).slice(0, 5);
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background pb-24">
+      <header className="safe-top bg-primary px-6 pb-8 pt-6 text-primary-foreground">
+        <div className="mx-auto max-w-md">
+          <p className="text-sm opacity-90">Hola,</p>
+          <h1 className="text-lg font-semibold">{user?.email?.split("@")[0] ?? "Usuario"}</h1>
+          <div className="mt-4">
+            <p className="text-sm opacity-90">Balance total</p>
+            <p className="text-4xl font-bold tracking-tight">{formatCurrency(balance)}</p>
+          </div>
+          <div className="mt-4 flex gap-3">
+            <div className="flex-1 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <div className="flex items-center gap-1 text-sm opacity-90">
+                <ArrowUpRight className="h-4 w-4" />
+                Ingresos
+              </div>
+              <p className="mt-1 text-lg font-semibold">{formatCurrency(income)}</p>
+            </div>
+            <div className="flex-1 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
+              <div className="flex items-center gap-1 text-sm opacity-90">
+                <ArrowDownRight className="h-4 w-4" />
+                Gastos
+              </div>
+              <p className="mt-1 text-lg font-semibold">{formatCurrency(expense)}</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-md px-4 pt-6">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-foreground">Movimientos recientes</h2>
+          <Link to="/transactions" className="text-sm font-medium text-primary">
+            Ver todos
+          </Link>
+        </div>
+
+        <div className="mt-3 space-y-3">
+          {recentTransactions.length === 0 ? (
+            <EmptyState />
+          ) : (
+            recentTransactions.map((t: any) => (
+              <div key={t.id} className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">
+                    <Receipt className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-medium text-foreground">
+                      {t.description || categories?.find((c: any) => c.id === t.category_id)?.name || "Movimiento"}
+                    </p>
+                    <p className="text-xs text-muted-foreground">{t.date}</p>
+                  </div>
+                </div>
+                <p className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}>
+                  {t.type === "income" ? "+" : "-"}
+                  {formatCurrency(t.amount)}
+                </p>
+              </div>
+            ))
+          )}
+        </div>
+      </main>
+
+      <Link
+        to="/transactions/new"
+        className="fixed bottom-24 right-4 z-10 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+      >
+        <Plus className="h-7 w-7" />
+      </Link>
+
+      <MobileNav />
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
+      <Wallet className="mx-auto h-10 w-10 text-muted-foreground" />
+      <p className="mt-3 text-sm text-muted-foreground">Aún no tienes movimientos este mes.</p>
+      <Link to="/transactions/new" className="mt-4 inline-block text-sm font-medium text-primary">
+        Agregar el primero
+      </Link>
+    </div>
+  );
+}
