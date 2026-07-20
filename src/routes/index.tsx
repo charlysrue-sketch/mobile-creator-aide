@@ -27,7 +27,8 @@ function LandingPage() {
           Tu dinero, <span className="text-primary">bajo control</span>
         </h1>
         <p className="mt-4 text-base text-muted-foreground">
-          Registra ingresos y gastos por categoría, establece presupuestos mensuales y visualiza tu balance en cualquier momento.
+          Registra ingresos y gastos por categoría, establece presupuestos mensuales y visualiza tu
+          balance en cualquier momento.
         </p>
 
         <div className="mt-8 flex flex-col gap-3">
@@ -47,9 +48,21 @@ function LandingPage() {
         </div>
 
         <div className="mt-12 grid gap-4">
-          <FeatureCard icon={Smartphone} title="App para tu teléfono" description="Instálala en Android o iOS desde el navegador." />
-          <FeatureCard icon={Shield} title="Tus datos seguros" description="Cada usuario accede solo a su información con cuenta protegida." />
-          <FeatureCard icon={TrendingUp} title="Presupuestos claros" description="Sigue tus gastos por categoría y no te pases del límite." />
+          <FeatureCard
+            icon={Smartphone}
+            title="App para tu teléfono"
+            description="Instálala en Android o iOS desde el navegador."
+          />
+          <FeatureCard
+            icon={Shield}
+            title="Tus datos seguros"
+            description="Cada usuario accede solo a su información con cuenta protegida."
+          />
+          <FeatureCard
+            icon={TrendingUp}
+            title="Presupuestos claros"
+            description="Sigue tus gastos por categoría y no te pases del límite."
+          />
         </div>
       </main>
 
@@ -60,7 +73,15 @@ function LandingPage() {
   );
 }
 
-function FeatureCard({ icon: Icon, title, description }: { icon: any; title: string; description: string }) {
+function FeatureCard({
+  icon: Icon,
+  title,
+  description,
+}: {
+  icon: any;
+  title: string;
+  description: string;
+}) {
   return (
     <div className="flex items-start gap-4 rounded-2xl bg-card p-4 text-left shadow-sm">
       <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary/10 text-primary">

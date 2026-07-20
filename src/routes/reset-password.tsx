@@ -52,12 +52,16 @@ function ResetPasswordPage() {
     <div className="flex min-h-screen flex-col bg-background px-6">
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-12">
         <h1 className="text-3xl font-bold text-foreground">Nueva contraseña</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Ingresa y confirma tu nueva contraseña.</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Ingresa y confirma tu nueva contraseña.
+        </p>
 
         {success ? (
           <div className="mt-6 rounded-2xl bg-primary/10 p-6 text-center">
             <p className="font-semibold text-primary">Contraseña actualizada</p>
-            <p className="mt-1 text-sm text-muted-foreground">Te redirigimos al inicio de sesión.</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Te redirigimos al inicio de sesión.
+            </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
