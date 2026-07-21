@@ -12,6 +12,13 @@ export const Route = createFileRoute("/transactions/new")({
 
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
+type IncomeFrequency = "weekly" | "biweekly" | "monthly";
+const FREQUENCIES: { value: IncomeFrequency; label: string }[] = [
+  { value: "weekly", label: "Semanal" },
+  { value: "biweekly", label: "Quincenal" },
+  { value: "monthly", label: "Mensual" },
+];
+
 function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -20,6 +27,7 @@ function NewTransactionPage() {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,12 +44,17 @@ function NewTransactionPage() {
     setError(null);
 
     try {
+      const freqLabel = FREQUENCIES.find((f) => f.value === frequency)?.label;
+      const finalDescription =
+        type === "income"
+          ? `[${freqLabel}]${description ? ` ${description}` : ""}`
+          : description || null;
       await createTransaction({
         data: {
           category_id: categoryId,
           type,
           amount: Number(amount),
-          description: description || null,
+          description: finalDescription,
           date,
         },
       });
@@ -87,6 +100,26 @@ function NewTransactionPage() {
               Gasto
             </button>
           </div>
+
+          {type === "income" && (
+            <div className="mt-4">
+              <span className="text-sm font-medium text-foreground">Frecuencia del ingreso</span>
+              <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl bg-muted p-1">
+                {FREQUENCIES.map((f) => (
+                  <button
+                    key={f.value}
+                    type="button"
+                    onClick={() => setFrequency(f.value)}
+                    className={`rounded-lg py-2 text-sm font-medium transition-colors ${
+                      frequency === f.value ? "bg-income text-white" : "text-muted-foreground"
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-4 space-y-4">
             <label className="block">
