@@ -38,31 +38,79 @@ type Draft = {
 };
 
 function useTransactionDraft() {
-  const [draftLoaded, setDraftLoaded] = useState(false);
-  const [incomeAmount, setIncomeAmount] = useState("");
-  const [expenses, setExpenses] = useState<Record<string, string>>({});
-  const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
-
-  useEffect(() => {
+  const readDraft = (): Draft => {
+    if (typeof window === "undefined") {
+      return { incomeAmount: "", expenses: {}, frequency: "monthly" };
+    }
     try {
       const raw = localStorage.getItem(DRAFT_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as Draft;
-        setIncomeAmount(parsed.incomeAmount ?? "");
-        setExpenses(parsed.expenses ?? {});
-        setFrequency(parsed.frequency ?? "monthly");
+        const parsed = JSON.parse(raw) as Partial<Draft>;
+        return {
+          incomeAmount: parsed.incomeAmount ?? "",
+          expenses: parsed.expenses ?? {},
+          frequency: parsed.frequency ?? "monthly",
+        };
       }
     } catch {
       // ignore corrupt draft
     }
-    setDraftLoaded(true);
+    return { incomeAmount: "", expenses: {}, frequency: "monthly" };
+  };
+
+  const [incomeAmount, setIncomeAmountState] = useState("");
+  const [expenses, setExpensesState] = useState<Record<string, string>>({});
+  const [frequency, setFrequencyState] = useState<IncomeFrequency>("monthly");
+
+  // Load once on mount (client-only, avoids SSR hydration mismatch).
+  useEffect(() => {
+    const d = readDraft();
+    setIncomeAmountState(d.incomeAmount);
+    setExpensesState(d.expenses);
+    setFrequencyState(d.frequency);
   }, []);
 
-  useEffect(() => {
-    if (!draftLoaded) return;
-    const draft: Draft = { incomeAmount, expenses, frequency };
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-  }, [incomeAmount, expenses, frequency, draftLoaded]);
+  const persist = useCallback((next: Partial<Draft>) => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      const current = raw ? (JSON.parse(raw) as Partial<Draft>) : {};
+      const merged: Draft = {
+        incomeAmount: next.incomeAmount ?? current.incomeAmount ?? "",
+        expenses: next.expenses ?? current.expenses ?? {},
+        frequency: next.frequency ?? current.frequency ?? "monthly",
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(merged));
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const setIncomeAmount = useCallback(
+    (v: string) => {
+      setIncomeAmountState(v);
+      persist({ incomeAmount: v });
+    },
+    [persist],
+  );
+
+  const setExpenses = useCallback(
+    (updater: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)) => {
+      setExpensesState((prev) => {
+        const next = typeof updater === "function" ? updater(prev) : updater;
+        persist({ expenses: next });
+        return next;
+      });
+    },
+    [persist],
+  );
+
+  const setFrequency = useCallback(
+    (v: IncomeFrequency) => {
+      setFrequencyState(v);
+      persist({ frequency: v });
+    },
+    [persist],
+  );
 
   const clearDraft = useCallback(() => {
     localStorage.removeItem(DRAFT_KEY);
@@ -76,7 +124,6 @@ function useTransactionDraft() {
     frequency,
     setFrequency,
     clearDraft,
-    draftLoaded,
   };
 }
 
