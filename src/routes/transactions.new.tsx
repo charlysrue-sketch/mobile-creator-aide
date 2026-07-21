@@ -198,6 +198,51 @@ function NewTransactionPage() {
             </div>
           </section>
 
+          {(hasIncome || hasExpense) && (
+            (() => {
+              const income = Number(incomeAmount) || 0;
+              const savings = income * 0.1;
+              const investment = income * 0.2;
+              const gastos = expenseEntries.reduce((s, e) => s + e.amount, 0);
+              const saldo = income - gastos - savings - investment;
+              return (
+                <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
+                  <h2 className="text-base font-semibold text-foreground">Resumen</h2>
+                  <dl className="mt-3 space-y-2 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Ingreso</dt>
+                      <dd className="font-medium text-foreground">${income.toFixed(2)}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Gastos</dt>
+                      <dd className="font-medium text-expense">-${gastos.toFixed(2)}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Ahorro (10%)</dt>
+                      <dd className="font-medium" style={{ color: "hsl(210 90% 60%)" }}>
+                        -${savings.toFixed(2)}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-muted-foreground">Inversión (20%)</dt>
+                      <dd className="font-medium" style={{ color: "hsl(270 70% 65%)" }}>
+                        -${investment.toFixed(2)}
+                      </dd>
+                    </div>
+                    <div className="mt-2 flex justify-between border-t border-border pt-2">
+                      <dt className="font-semibold text-foreground">Saldo</dt>
+                      <dd
+                        className={`text-lg font-bold ${saldo >= 0 ? "text-income" : "text-expense"}`}
+                      >
+                        ${saldo.toFixed(2)}
+                      </dd>
+                    </div>
+                  </dl>
+                </section>
+              );
+            })()
+          )}
+
           {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
           <button
