@@ -1,6 +1,6 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
@@ -22,8 +22,14 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function DashboardPage() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+
+  async function handleSignOut() {
+    await signOut();
+    navigate({ to: "/auth" });
+  }
 
   const { data: transactions } = useQuery({
     queryKey: ["transactions", yearMonth],
@@ -51,8 +57,19 @@ function DashboardPage() {
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <header className="safe-top bg-primary px-6 pb-8 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
-          <p className="text-sm opacity-90">Hola,</p>
-          <h1 className="text-lg font-semibold">{user?.email?.split("@")[0] ?? "Usuario"}</h1>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm opacity-90">Hola,</p>
+              <h1 className="text-lg font-semibold">{user?.email?.split("@")[0] ?? "Usuario"}</h1>
+            </div>
+            <button
+              onClick={handleSignOut}
+              aria-label="Cerrar sesión"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-white/25"
+            >
+              <LogOut className="h-5 w-5" />
+            </button>
+          </div>
           <div className="mt-4">
             <p className="text-sm opacity-90">Balance total</p>
             <p className="text-4xl font-bold tracking-tight">{formatCurrency(balance)}</p>
