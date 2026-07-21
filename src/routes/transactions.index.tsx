@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, Trash2, ArrowUpRight, ArrowDownRight } from "lucide-react";
+import { Plus, Trash2, ArrowUpRight, ArrowDownRight, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { useState } from "react";
-import { getTransactions, getCategories, deleteTransaction } from "@/lib/finance.functions";
-import { formatCurrency } from "@/lib/utils";
+import { getTransactions, getCategories, deleteTransaction, updateTransaction } from "@/lib/finance.functions";
+import { formatCurrency, formatYearMonth } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -16,7 +16,16 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function TransactionsListPage() {
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
-  const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+  const now = new Date();
+  const [yearMonth, setYearMonth] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`,
+  );
+
+  function shiftMonth(delta: number) {
+    const [y, m] = yearMonth.split("-").map(Number);
+    const d = new Date(y, m - 1 + delta, 1);
+    setYearMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
+  }
 
   const { data: transactions, refetch } = useQuery({
     queryKey: ["transactions", yearMonth],
@@ -37,10 +46,39 @@ function TransactionsListPage() {
     refetch();
   }
 
+  async function handleEdit(t: Transaction) {
+    const raw = window.prompt("Nuevo monto", String(t.amount));
+    if (raw === null) return;
+    const amount = Number(raw.replace(",", "."));
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    await updateTransaction({ data: { id: t.id, amount } });
+    refetch();
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <main className="mx-auto w-full max-w-md px-4 pt-5">
-        <div className="flex items-center gap-2 overflow-x-auto pb-2">
+        <div className="flex items-center justify-between rounded-2xl bg-card p-2 shadow-sm">
+          <button
+            onClick={() => shiftMonth(-1)}
+            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            aria-label="Mes anterior"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+          <p className="text-sm font-semibold capitalize text-foreground">
+            {formatYearMonth(yearMonth)}
+          </p>
+          <button
+            onClick={() => shiftMonth(1)}
+            className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
+            aria-label="Mes siguiente"
+          >
+            <ChevronRight className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-2">
           {(
             [
               ["all", "Todos"],
@@ -65,7 +103,7 @@ function TransactionsListPage() {
         <div className="mt-4 space-y-3">
           {filtered.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              No hay movimientos en este filtro.
+              No hay movimientos en este mes.
             </p>
           ) : (
             filtered.map((t) => (
@@ -92,7 +130,7 @@ function TransactionsListPage() {
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2">
                   <p
                     className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}
                   >
@@ -100,8 +138,16 @@ function TransactionsListPage() {
                     {formatCurrency(t.amount)}
                   </p>
                   <button
+                    onClick={() => handleEdit(t)}
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                    aria-label="Editar"
+                  >
+                    <Pencil className="h-4 w-4" />
+                  </button>
+                  <button
                     onClick={() => handleDelete(t.id)}
                     className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    aria-label="Eliminar"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
