@@ -1,16 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowLeft, Calendar, DollarSign, Tag, FileText } from "lucide-react";
+import { ArrowLeft, DollarSign } from "lucide-react";
 import { createTransaction, getCategories } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
-import type { Database } from "@/integrations/supabase/types";
 
 export const Route = createFileRoute("/transactions/new")({
   component: NewTransactionPage,
 });
-
-type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 type IncomeFrequency = "weekly" | "biweekly" | "monthly";
 const FREQUENCIES: { value: IncomeFrequency; label: string }[] = [
@@ -19,14 +16,24 @@ const FREQUENCIES: { value: IncomeFrequency; label: string }[] = [
   { value: "monthly", label: "Mensual" },
 ];
 
+const EXPENSE_ITEMS = [
+  "Renta",
+  "Electricidad",
+  "Gas",
+  "Teléfono",
+  "Internet",
+  "Seguro salud",
+  "Seguro carro",
+  "Cuota carro",
+  "Escuela",
+  "Otros",
+] as const;
+
 function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [incomeAmount, setIncomeAmount] = useState("");
-  const [expenseAmount, setExpenseAmount] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [description, setDescription] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [expenses, setExpenses] = useState<Record<string, string>>({});
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -41,16 +48,15 @@ function NewTransactionPage() {
   const incomeCategoryId = incomeCategories[0]?.id ?? "";
 
   const hasIncome = Number(incomeAmount) > 0;
-  const hasExpense = Number(expenseAmount) > 0;
+  const expenseEntries = EXPENSE_ITEMS
+    .map((name) => ({ name, amount: Number(expenses[name] ?? "") }))
+    .filter((e) => e.amount > 0);
+  const hasExpense = expenseEntries.length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!hasIncome && !hasExpense) {
       setError("Ingresa un monto de ingreso o de gasto.");
-      return;
-    }
-    if (hasExpense && !categoryId) {
-      setError("Selecciona una categoría para el gasto.");
       return;
     }
     setSaving(true);
@@ -70,14 +76,16 @@ function NewTransactionPage() {
           },
         });
       }
-      if (hasExpense) {
+      for (const entry of expenseEntries) {
+        const cat = expenseCategories.find((c) => c.name === entry.name);
+        if (!cat) continue;
         await createTransaction({
           data: {
-            category_id: categoryId,
+            category_id: cat.id,
             type: "expense",
-            amount: Number(expenseAmount),
-            description: description || null,
-            date,
+            amount: entry.amount,
+            description: null,
+            date: today,
           },
         });
       }
@@ -167,68 +175,27 @@ function NewTransactionPage() {
           <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
             <h2 className="text-base font-semibold text-foreground">Gasto</h2>
 
-            <label className="mt-3 block">
-              <span className="text-sm font-medium text-foreground">Monto</span>
-              <div className="relative mt-1">
-                <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={expenseAmount}
-                  onChange={(e) => setExpenseAmount(e.target.value)}
-                  className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="0.00"
-                />
-              </div>
-            </label>
-
-            <label className="mt-4 block">
-              <span className="text-sm font-medium text-foreground">Categoría</span>
-              <div className="relative mt-1">
-                <Tag className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                <select
-                  value={categoryId}
-                  onChange={(e) => setCategoryId(e.target.value)}
-                  className="w-full appearance-none rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                >
-                  <option value="">Selecciona una categoría</option>
-                  {expenseCategories.map((c: Category) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </label>
-
-            <label className="mt-4 block">
-              <span className="text-sm font-medium text-foreground">Fecha</span>
-              <div className="relative mt-1">
-                <Calendar className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="date"
-                  value={date}
-                  onChange={(e) => setDate(e.target.value)}
-                  className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                />
-              </div>
-            </label>
-
-            <label className="mt-4 block">
-              <span className="text-sm font-medium text-foreground">Descripción (opcional)</span>
-              <div className="relative mt-1">
-                <FileText className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  maxLength={200}
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Ej. Cena de negocios"
-                />
-              </div>
-            </label>
+            <div className="mt-3 space-y-3">
+              {EXPENSE_ITEMS.map((item) => (
+                <label key={item} className="block">
+                  <span className="text-sm font-medium text-foreground">{item}</span>
+                  <div className="relative mt-1">
+                    <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={expenses[item] ?? ""}
+                      onChange={(e) =>
+                        setExpenses((prev) => ({ ...prev, [item]: e.target.value }))
+                      }
+                      className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                      placeholder="0.00"
+                    />
+                  </div>
+                </label>
+              ))}
+            </div>
           </section>
 
           {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
