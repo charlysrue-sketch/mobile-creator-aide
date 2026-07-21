@@ -1,6 +1,6 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
