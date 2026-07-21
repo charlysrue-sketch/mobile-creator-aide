@@ -1,0 +1,204 @@
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowUpRight, ArrowDownRight, FileBarChart } from "lucide-react";
+import { getTransactions, getCategories } from "@/lib/finance.functions";
+import { formatCurrency } from "@/lib/utils";
+import { MobileNav } from "@/components/mobile-nav";
+import { supabase } from "@/integrations/supabase/client";
+import type { Database } from "@/integrations/supabase/types";
+
+export const Route = createFileRoute("/reports")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) throw redirect({ to: "/auth" });
+    return { user: data.user };
+  },
+  head: () => ({
+    meta: [
+      { title: "Reportes | Finanzas Personales" },
+      {
+        name: "description",
+        content: "Reporte mensual de ingresos, gastos y saldo por categoría.",
+      },
+      { property: "og:title", content: "Reportes | Finanzas Personales" },
+      {
+        property: "og:description",
+        content: "Reporte mensual de ingresos, gastos y saldo por categoría.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ReportsPage,
+});
+
+type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
+type Category = Database["public"]["Tables"]["categories"]["Row"];
+
+const MONTH_NAMES = [
+  "Enero",
+  "Febrero",
+  "Marzo",
+  "Abril",
+  "Mayo",
+  "Junio",
+  "Julio",
+  "Agosto",
+  "Septiembre",
+  "Octubre",
+  "Noviembre",
+  "Diciembre",
+];
+
+function formatMonthLabel(yearMonth: string): string {
+  const [y, m] = yearMonth.split("-").map(Number);
+  return `${MONTH_NAMES[m - 1]} ${y}`;
+}
+
+function ReportsPage() {
+  const { data: transactions } = useQuery({
+    queryKey: ["transactions"],
+    queryFn: () => getTransactions({ data: {} }),
+  });
+
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(),
+  });
+
+  const categoriesById = new Map<string, Category>(
+    (categories ?? []).map((c: Category) => [c.id, c]),
+  );
+
+  const grouped = new Map<string, Transaction[]>();
+  for (const t of transactions ?? []) {
+    const key = t.date.slice(0, 7);
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key)!.push(t);
+  }
+  const months = Array.from(grouped.keys()).sort((a, b) => (a < b ? 1 : -1));
+
+  return (
+    <div className="flex min-h-screen flex-col bg-background pb-24">
+      <header className="safe-top bg-primary px-6 pb-6 pt-6 text-primary-foreground">
+        <div className="mx-auto max-w-md">
+          <h1 className="text-2xl font-bold">Reportes</h1>
+          <p className="mt-1 text-sm opacity-90">Resumen de tus movimientos por mes</p>
+        </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-md px-4 pt-6">
+        {months.length === 0 ? (
+          <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
+            <FileBarChart className="mx-auto h-10 w-10 text-muted-foreground" />
+            <p className="mt-3 text-sm text-muted-foreground">
+              Aún no hay movimientos para reportar.
+            </p>
+            <Link
+              to="/transactions/new"
+              className="mt-4 inline-block text-sm font-medium text-primary"
+            >
+              Agregar movimiento
+            </Link>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {months.map((month) => {
+              const items = grouped.get(month) ?? [];
+              const income = items.reduce(
+                (s, t) => (t.type === "income" ? s + t.amount : s),
+                0,
+              );
+              const expense = items.reduce(
+                (s, t) => (t.type === "expense" ? s + t.amount : s),
+                0,
+              );
+              const balance = income - expense;
+
+              const byCategory = new Map<string, { name: string; total: number }>();
+              for (const t of items) {
+                if (t.type !== "expense") continue;
+                const cat = categoriesById.get(t.category_id);
+                const name = cat?.name ?? "Sin categoría";
+                const prev = byCategory.get(t.category_id) ?? { name, total: 0 };
+                prev.total += t.amount;
+                byCategory.set(t.category_id, prev);
+              }
+              const catRows = Array.from(byCategory.values()).sort(
+                (a, b) => b.total - a.total,
+              );
+
+              return (
+                <section
+                  key={month}
+                  className="overflow-hidden rounded-2xl bg-card shadow-sm"
+                >
+                  <div className="border-b border-border px-4 py-3">
+                    <h2 className="text-base font-semibold text-foreground">
+                      {formatMonthLabel(month)}
+                    </h2>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 px-4 py-3">
+                    <div>
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                        Ingresos
+                      </div>
+                      <p className="mt-1 text-sm font-semibold text-income">
+                        {formatCurrency(income)}
+                      </p>
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <ArrowDownRight className="h-3.5 w-3.5" />
+                        Gastos
+                      </div>
+                      <p className="mt-1 text-sm font-semibold text-expense">
+                        {formatCurrency(expense)}
+                      </p>
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Saldo</div>
+                      <p
+                        className={`mt-1 text-sm font-semibold ${
+                          balance >= 0 ? "text-income" : "text-expense"
+                        }`}
+                      >
+                        {formatCurrency(balance)}
+                      </p>
+                    </div>
+                  </div>
+
+                  {catRows.length > 0 && (
+                    <div className="border-t border-border px-4 py-3">
+                      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                        Gastos por categoría
+                      </p>
+                      <ul className="mt-2 space-y-1.5">
+                        {catRows.map((r) => (
+                          <li
+                            key={r.name}
+                            className="flex items-center justify-between text-sm"
+                          >
+                            <span className="text-foreground">{r.name}</span>
+                            <span className="font-medium text-expense">
+                              {formatCurrency(r.total)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+          </div>
+        )}
+      </main>
+
+      <MobileNav />
+    </div>
+  );
+}
