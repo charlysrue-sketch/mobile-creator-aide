@@ -156,7 +156,8 @@ function DashboardPage() {
 
       <Link
         to="/transactions/new"
-        className="fixed bottom-24 right-4 z-10 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
+        aria-label="Agregar nuevo movimiento"
+        className="fixed bottom-24 right-4 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
       >
         <Plus className="h-7 w-7" />
       </Link>
