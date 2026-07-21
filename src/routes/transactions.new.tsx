@@ -59,6 +59,14 @@ function NewTransactionPage() {
       setError("Ingresa un monto de ingreso o de gasto.");
       return;
     }
+    if (hasIncome && !incomeCategoryId) {
+      setError("No se pudo cargar la categoría de ingreso. Recarga la página.");
+      return;
+    }
+    if (hasExpense && expenseCategories.length === 0) {
+      setError("No se pudieron cargar las categorías de gasto. Recarga la página.");
+      return;
+    }
     setSaving(true);
     setError(null);
 
