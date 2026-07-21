@@ -1,8 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, DollarSign } from "lucide-react";
-import { createTransaction, getCategories } from "@/lib/finance.functions";
+import { createTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
 
 export const Route = createFileRoute("/transactions/new")({
@@ -29,92 +29,72 @@ const EXPENSE_ITEMS = [
   "Otros",
 ] as const;
 
-const DRAFT_KEY = "transaction_draft";
-
-type Draft = {
-  incomeAmount: string;
-  expenses: Record<string, string>;
-  frequency: IncomeFrequency;
-};
-
 function useTransactionDraft() {
-  const readDraft = (): Draft => {
-    if (typeof window === "undefined") {
-      return { incomeAmount: "", expenses: {}, frequency: "monthly" };
-    }
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Draft>;
-        return {
-          incomeAmount: parsed.incomeAmount ?? "",
-          expenses: parsed.expenses ?? {},
-          frequency: parsed.frequency ?? "monthly",
-        };
-      }
-    } catch {
-      // ignore corrupt draft
-    }
-    return { incomeAmount: "", expenses: {}, frequency: "monthly" };
-  };
-
-  const [incomeAmount, setIncomeAmountState] = useState("");
+  const [incomeAmount, setIncomeAmount] = useState("");
   const [expenses, setExpensesState] = useState<Record<string, string>>({});
-  const [frequency, setFrequencyState] = useState<IncomeFrequency>("monthly");
+  const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
+  const [loaded, setLoaded] = useState(false);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Load once on mount (client-only, avoids SSR hydration mismatch).
+  // Load once from DB
   useEffect(() => {
-    const d = readDraft();
-    setIncomeAmountState(d.incomeAmount);
-    setExpensesState(d.expenses);
-    setFrequencyState(d.frequency);
+    let cancelled = false;
+    (async () => {
+      try {
+        const row = await getDraft();
+        if (cancelled || !row) {
+          setLoaded(true);
+          return;
+        }
+        const amt = Number(row.income_amount ?? 0);
+        setIncomeAmount(amt > 0 ? String(amt) : "");
+        const exp = (row.expenses ?? {}) as Record<string, string>;
+        setExpensesState(exp);
+        const freq = (row.frequency ?? "monthly") as IncomeFrequency;
+        setFrequency(freq);
+      } catch {
+        // ignore
+      } finally {
+        if (!cancelled) setLoaded(true);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const persist = useCallback((next: Partial<Draft>) => {
-    try {
-      const raw = localStorage.getItem(DRAFT_KEY);
-      const current = raw ? (JSON.parse(raw) as Partial<Draft>) : {};
-      const merged: Draft = {
-        incomeAmount: next.incomeAmount ?? current.incomeAmount ?? "",
-        expenses: next.expenses ?? current.expenses ?? {},
-        frequency: next.frequency ?? current.frequency ?? "monthly",
-      };
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(merged));
-    } catch {
-      // ignore
-    }
-  }, []);
-
-  const setIncomeAmount = useCallback(
-    (v: string) => {
-      setIncomeAmountState(v);
-      persist({ incomeAmount: v });
-    },
-    [persist],
-  );
+  // Debounced save to DB whenever state changes (after initial load)
+  useEffect(() => {
+    if (!loaded) return;
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => {
+      saveDraft({
+        data: {
+          income_amount: Number(incomeAmount) || 0,
+          frequency,
+          expenses,
+        },
+      }).catch(() => {
+        // ignore transient save errors
+      });
+    }, 500);
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, [incomeAmount, expenses, frequency, loaded]);
 
   const setExpenses = useCallback(
-    (updater: Record<string, string> | ((prev: Record<string, string>) => Record<string, string>)) => {
-      setExpensesState((prev) => {
-        const next = typeof updater === "function" ? updater(prev) : updater;
-        persist({ expenses: next });
-        return next;
-      });
+    (
+      updater:
+        | Record<string, string>
+        | ((prev: Record<string, string>) => Record<string, string>),
+    ) => {
+      setExpensesState((prev) =>
+        typeof updater === "function" ? updater(prev) : updater,
+      );
     },
-    [persist],
+    [],
   );
-
-  const setFrequency = useCallback(
-    (v: IncomeFrequency) => {
-      setFrequencyState(v);
-      persist({ frequency: v });
-    },
-    [persist],
-  );
-
-  const clearDraft = useCallback(() => {
-    localStorage.removeItem(DRAFT_KEY);
-  }, []);
 
   return {
     incomeAmount,
@@ -123,7 +103,6 @@ function useTransactionDraft() {
     setExpenses,
     frequency,
     setFrequency,
-    clearDraft,
   };
 }
 
