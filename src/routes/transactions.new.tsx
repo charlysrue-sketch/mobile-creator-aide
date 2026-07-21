@@ -139,6 +139,29 @@ function NewTransactionPage() {
               </div>
             </label>
 
+            {type === "income" && Number(amount) > 0 && (
+              <div className="rounded-xl border border-income/30 bg-income/5 p-4">
+                <p className="text-sm font-semibold text-foreground">Sugerencia</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Basado en tu ingreso, te sugerimos destinar:
+                </p>
+                <div className="mt-3 grid grid-cols-2 gap-3">
+                  <div className="rounded-lg bg-card p-3 shadow-sm">
+                    <p className="text-xs font-medium text-muted-foreground">10% a Ahorro</p>
+                    <p className="mt-1 text-lg font-bold" style={{ color: "hsl(210 90% 60%)" }}>
+                      ${(Number(amount) * 0.1).toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-card p-3 shadow-sm">
+                    <p className="text-xs font-medium text-muted-foreground">20% a Inversión</p>
+                    <p className="mt-1 text-lg font-bold" style={{ color: "hsl(270 70% 65%)" }}>
+                      ${(Number(amount) * 0.2).toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
             <label className="block">
               <span className="text-sm font-medium text-foreground">Categoría</span>
               <div className="relative mt-1">
