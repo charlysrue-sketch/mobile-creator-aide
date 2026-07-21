@@ -22,9 +22,9 @@ const FREQUENCIES: { value: IncomeFrequency; label: string }[] = [
 function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [type, setType] = useState<"income" | "expense">("expense");
+  const [incomeAmount, setIncomeAmount] = useState("");
+  const [expenseAmount, setExpenseAmount] = useState("");
   const [categoryId, setCategoryId] = useState("");
-  const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
@@ -36,30 +36,51 @@ function NewTransactionPage() {
     queryFn: () => getCategories(),
   });
 
-  const filteredCategories = (categories ?? []).filter((c) => c.type === type);
-  const effectiveCategoryId =
-    type === "income" ? (filteredCategories[0]?.id ?? "") : categoryId;
+  const incomeCategories = (categories ?? []).filter((c) => c.type === "income");
+  const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
+  const incomeCategoryId = incomeCategories[0]?.id ?? "";
+
+  const hasIncome = Number(incomeAmount) > 0;
+  const hasExpense = Number(expenseAmount) > 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!hasIncome && !hasExpense) {
+      setError("Ingresa un monto de ingreso o de gasto.");
+      return;
+    }
+    if (hasExpense && !categoryId) {
+      setError("Selecciona una categoría para el gasto.");
+      return;
+    }
     setSaving(true);
     setError(null);
 
     try {
-      const freqLabel = FREQUENCIES.find((f) => f.value === frequency)?.label;
-      const finalDescription =
-        type === "income"
-          ? `[${freqLabel}]${description ? ` ${description}` : ""}`
-          : description || null;
-      await createTransaction({
-        data: {
-          category_id: effectiveCategoryId,
-          type,
-          amount: Number(amount),
-          description: finalDescription,
-          date: type === "income" ? new Date().toISOString().split("T")[0] : date,
-        },
-      });
+      const today = new Date().toISOString().split("T")[0];
+      if (hasIncome && incomeCategoryId) {
+        const freqLabel = FREQUENCIES.find((f) => f.value === frequency)?.label;
+        await createTransaction({
+          data: {
+            category_id: incomeCategoryId,
+            type: "income",
+            amount: Number(incomeAmount),
+            description: `[${freqLabel}]`,
+            date: today,
+          },
+        });
+      }
+      if (hasExpense) {
+        await createTransaction({
+          data: {
+            category_id: categoryId,
+            type: "expense",
+            amount: Number(expenseAmount),
+            description: description || null,
+            date,
+          },
+        });
+      }
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       navigate({ to: "/transactions" });
     } catch (err: unknown) {
@@ -82,30 +103,11 @@ function NewTransactionPage() {
         </button>
 
         <form onSubmit={handleSubmit} className="py-4">
-          <div className="grid grid-cols-2 gap-3 rounded-2xl bg-card p-2 shadow-sm">
-            <button
-              type="button"
-              onClick={() => setType("income")}
-              className={`rounded-xl py-2.5 text-sm font-semibold transition-colors ${
-                type === "income" ? "bg-income text-white" : "text-muted-foreground"
-              }`}
-            >
-              Ingreso
-            </button>
-            <button
-              type="button"
-              onClick={() => setType("expense")}
-              className={`rounded-xl py-2.5 text-sm font-semibold transition-colors ${
-                type === "expense" ? "bg-expense text-white" : "text-muted-foreground"
-              }`}
-            >
-              Gasto
-            </button>
-          </div>
+          <section className="rounded-2xl bg-card p-4 shadow-sm">
+            <h2 className="text-base font-semibold text-foreground">Ingreso</h2>
 
-          {type === "income" && (
-            <div className="mt-4">
-              <span className="text-sm font-medium text-foreground">Frecuencia del ingreso</span>
+            <div className="mt-3">
+              <span className="text-sm font-medium text-foreground">Frecuencia</span>
               <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl bg-muted p-1">
                 {FREQUENCIES.map((f) => (
                   <button
@@ -121,28 +123,25 @@ function NewTransactionPage() {
                 ))}
               </div>
             </div>
-          )}
 
-          <div className="mt-4 space-y-4">
-            <label className="block">
+            <label className="mt-4 block">
               <span className="text-sm font-medium text-foreground">Monto</span>
               <div className="relative mt-1">
                 <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="number"
                   step="0.01"
-                  min="0.01"
-                  required
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
+                  min="0"
+                  value={incomeAmount}
+                  onChange={(e) => setIncomeAmount(e.target.value)}
                   className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
                   placeholder="0.00"
                 />
               </div>
             </label>
 
-            {type === "income" && Number(amount) > 0 && (
-              <div className="rounded-xl border border-income/30 bg-income/5 p-4">
+            {hasIncome && (
+              <div className="mt-4 rounded-xl border border-income/30 bg-income/5 p-4">
                 <p className="text-sm font-semibold text-foreground">Sugerencia</p>
                 <p className="mt-1 text-xs text-muted-foreground">
                   Basado en tu ingreso, te sugerimos destinar:
@@ -151,32 +150,50 @@ function NewTransactionPage() {
                   <div className="rounded-lg bg-card p-3 shadow-sm">
                     <p className="text-xs font-medium text-muted-foreground">10% a Ahorro</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(210 90% 60%)" }}>
-                      ${(Number(amount) * 0.1).toFixed(2)}
+                      ${(Number(incomeAmount) * 0.1).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-lg bg-card p-3 shadow-sm">
                     <p className="text-xs font-medium text-muted-foreground">20% a Inversión</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(270 70% 65%)" }}>
-                      ${(Number(amount) * 0.2).toFixed(2)}
+                      ${(Number(incomeAmount) * 0.2).toFixed(2)}
                     </p>
                   </div>
                 </div>
               </div>
             )}
+          </section>
 
-            {type === "expense" && (
-            <label className="block">
+          <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
+            <h2 className="text-base font-semibold text-foreground">Gasto</h2>
+
+            <label className="mt-3 block">
+              <span className="text-sm font-medium text-foreground">Monto</span>
+              <div className="relative mt-1">
+                <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={expenseAmount}
+                  onChange={(e) => setExpenseAmount(e.target.value)}
+                  className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                  placeholder="0.00"
+                />
+              </div>
+            </label>
+
+            <label className="mt-4 block">
               <span className="text-sm font-medium text-foreground">Categoría</span>
               <div className="relative mt-1">
                 <Tag className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                 <select
-                  required
                   value={categoryId}
                   onChange={(e) => setCategoryId(e.target.value)}
                   className="w-full appearance-none rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">Selecciona una categoría</option>
-                  {filteredCategories.map((c: Category) => (
+                  {expenseCategories.map((c: Category) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
                     </option>
@@ -184,26 +201,21 @@ function NewTransactionPage() {
                 </select>
               </div>
             </label>
-            )}
 
-            {type === "expense" && (
-            <label className="block">
+            <label className="mt-4 block">
               <span className="text-sm font-medium text-foreground">Fecha</span>
               <div className="relative mt-1">
                 <Calendar className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                 <input
                   type="date"
-                  required
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
                   className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
             </label>
-            )}
 
-            {type === "expense" && (
-            <label className="block">
+            <label className="mt-4 block">
               <span className="text-sm font-medium text-foreground">Descripción (opcional)</span>
               <div className="relative mt-1">
                 <FileText className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
@@ -217,14 +229,13 @@ function NewTransactionPage() {
                 />
               </div>
             </label>
-            )}
-          </div>
+          </section>
 
           {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
           <button
             type="submit"
-            disabled={saving || !effectiveCategoryId}
+            disabled={saving || (!hasIncome && !hasExpense)}
             className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
           >
             {saving ? "Guardando..." : "Guardar movimiento"}
