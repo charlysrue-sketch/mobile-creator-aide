@@ -1,10 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, List, PiggyBank } from "lucide-react";
+import { Home, List, Wallet } from "lucide-react";
 
 const items = [
   { to: "/dashboard", label: "Inicio", icon: Home },
   { to: "/transactions", label: "Movimientos", icon: List },
-  { to: "/budget", label: "Presupuesto", icon: PiggyBank },
+  { to: "/budget", label: "Finanzas", icon: Wallet },
 ];
 
 export function MobileNav() {

@@ -79,6 +79,45 @@ export type Database = {
           },
         ]
       }
+      monthly_snapshots: {
+        Row: {
+          created_at: string
+          debts: number
+          id: string
+          income: number
+          investments: number
+          pay_frequency: string
+          savings: number
+          updated_at: string
+          user_id: string
+          year_month: string
+        }
+        Insert: {
+          created_at?: string
+          debts?: number
+          id?: string
+          income?: number
+          investments?: number
+          pay_frequency?: string
+          savings?: number
+          updated_at?: string
+          user_id: string
+          year_month: string
+        }
+        Update: {
+          created_at?: string
+          debts?: number
+          id?: string
+          income?: number
+          investments?: number
+          pay_frequency?: string
+          savings?: number
+          updated_at?: string
+          user_id?: string
+          year_month?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
