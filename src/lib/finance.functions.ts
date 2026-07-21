@@ -193,3 +193,38 @@ export const upsertSnapshot = createServerFn({ method: "POST" })
     if (error) throw error;
     return { ok: true };
   });
+
+const draftSchema = z.object({
+  income_amount: z.number().nonnegative(),
+  frequency: z.enum(["weekly", "biweekly", "monthly"]),
+  expenses: z.record(z.string(), z.string()),
+});
+
+export const getDraft = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("transaction_drafts")
+      .select("*")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+    if (error) throw error;
+    return data;
+  });
+
+export const saveDraft = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => draftSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("transaction_drafts").upsert(
+      {
+        user_id: context.userId,
+        income_amount: data.income_amount,
+        frequency: data.frequency,
+        expenses: data.expenses,
+      },
+      { onConflict: "user_id" },
+    );
+    if (error) throw error;
+    return { ok: true };
+  });

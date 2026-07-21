@@ -142,6 +142,33 @@ export type Database = {
         }
         Relationships: []
       }
+      transaction_drafts: {
+        Row: {
+          created_at: string
+          expenses: Json
+          frequency: string
+          income_amount: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          expenses?: Json
+          frequency?: string
+          income_amount?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          expenses?: Json
+          frequency?: string
+          income_amount?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
