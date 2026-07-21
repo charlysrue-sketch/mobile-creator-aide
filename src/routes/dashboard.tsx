@@ -57,8 +57,19 @@ function DashboardPage() {
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <header className="safe-top bg-primary px-6 pb-8 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
-          <p className="text-sm opacity-90">Hola,</p>
-          <h1 className="text-lg font-semibold">{user?.email?.split("@")[0] ?? "Usuario"}</h1>
+          <div className="flex items-start justify-between">
+            <div>
+              <p className="text-sm opacity-90">Hola,</p>
+              <h1 className="text-lg font-semibold">{user?.email?.split("@")[0] ?? "Usuario"}</h1>
+            </div>
+            <button
+              onClick={handleSignOut}
+              aria-label="Cerrar sesión"
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-white/25"
+            >
+              <LogOut className="h-5 w-5" />
+            </button>
+          </div>
           <div className="mt-4">
             <p className="text-sm opacity-90">Balance total</p>
             <p className="text-4xl font-bold tracking-tight">{formatCurrency(balance)}</p>
