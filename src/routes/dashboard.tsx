@@ -25,6 +25,25 @@ function DashboardPage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+  const { data: profile } = useQuery({
+    queryKey: ["profile", user?.id],
+    enabled: !!user?.id,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("profiles")
+        .select("full_name")
+        .eq("id", user!.id)
+        .maybeSingle();
+      return data;
+    },
+  });
+
+  const displayName =
+    profile?.full_name?.trim() ||
+    (user?.user_metadata?.full_name as string | undefined) ||
+    (user?.user_metadata?.name as string | undefined) ||
+    "Usuario";
+
 
   async function handleSignOut() {
     await signOut();
@@ -60,7 +79,7 @@ function DashboardPage() {
           <div className="flex items-start justify-between">
             <div>
               <p className="text-sm opacity-90">Hola,</p>
-              <h1 className="text-lg font-semibold">{user?.email?.split("@")[0] ?? "Usuario"}</h1>
+              <h1 className="text-lg font-semibold">{displayName}</h1>
             </div>
             <button
               onClick={handleSignOut}
