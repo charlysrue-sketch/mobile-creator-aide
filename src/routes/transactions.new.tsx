@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ArrowLeft, DollarSign } from "lucide-react";
 import { createTransaction, getCategories } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
@@ -29,12 +29,62 @@ const EXPENSE_ITEMS = [
   "Otros",
 ] as const;
 
-function NewTransactionPage() {
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+const DRAFT_KEY = "transaction_draft";
+
+type Draft = {
+  incomeAmount: string;
+  expenses: Record<string, string>;
+  frequency: IncomeFrequency;
+};
+
+function useTransactionDraft() {
+  const [draftLoaded, setDraftLoaded] = useState(false);
   const [incomeAmount, setIncomeAmount] = useState("");
   const [expenses, setExpenses] = useState<Record<string, string>>({});
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Draft;
+        setIncomeAmount(parsed.incomeAmount ?? "");
+        setExpenses(parsed.expenses ?? {});
+        setFrequency(parsed.frequency ?? "monthly");
+      }
+    } catch {
+      // ignore corrupt draft
+    }
+    setDraftLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!draftLoaded) return;
+    const draft: Draft = { incomeAmount, expenses, frequency };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }, [incomeAmount, expenses, frequency, draftLoaded]);
+
+  const clearDraft = useCallback(() => {
+    localStorage.removeItem(DRAFT_KEY);
+  }, []);
+
+  return {
+    incomeAmount,
+    setIncomeAmount,
+    expenses,
+    setExpenses,
+    frequency,
+    setFrequency,
+    clearDraft,
+    draftLoaded,
+  };
+}
+
+function NewTransactionPage() {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { incomeAmount, setIncomeAmount, expenses, setExpenses, frequency, setFrequency, clearDraft } =
+    useTransactionDraft();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,9 +98,10 @@ function NewTransactionPage() {
   const incomeCategoryId = incomeCategories[0]?.id ?? "";
 
   const hasIncome = Number(incomeAmount) > 0;
-  const expenseEntries = EXPENSE_ITEMS
-    .map((name) => ({ name, amount: Number(expenses[name] ?? "") }))
-    .filter((e) => e.amount > 0);
+  const expenseEntries = EXPENSE_ITEMS.map((name) => ({
+    name,
+    amount: Number(expenses[name] ?? ""),
+  })).filter((e) => e.amount > 0);
   const hasExpense = expenseEntries.length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -98,6 +149,7 @@ function NewTransactionPage() {
         });
       }
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
+      clearDraft();
       navigate({ to: "/transactions" });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "No se pudo guardar el movimiento.";
@@ -194,9 +246,7 @@ function NewTransactionPage() {
                       step="0.01"
                       min="0"
                       value={expenses[item] ?? ""}
-                      onChange={(e) =>
-                        setExpenses((prev) => ({ ...prev, [item]: e.target.value }))
-                      }
+                      onChange={(e) => setExpenses((prev) => ({ ...prev, [item]: e.target.value }))}
                       className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
                       placeholder="0.00"
                     />
@@ -209,8 +259,7 @@ function NewTransactionPage() {
           {(hasIncome || hasExpense) && (
             (() => {
               const raw = Number(incomeAmount) || 0;
-              const multiplier =
-                FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1;
+              const multiplier = FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1;
               const income = raw * multiplier;
               const savings = income * 0.1;
               const investment = income * 0.2;
