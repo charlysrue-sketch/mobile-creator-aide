@@ -14,6 +14,15 @@ const transactionSchema = z.object({
 
 const yearMonthSchema = z.string().regex(/^\d{4}-\d{2}$/);
 
+const snapshotSchema = z.object({
+  year_month: yearMonthSchema,
+  pay_frequency: z.enum(["monthly", "biweekly", "weekly"]),
+  income: z.number().nonnegative(),
+  savings: z.number().nonnegative(),
+  investments: z.number().nonnegative(),
+  debts: z.number().nonnegative(),
+});
+
 export const getCategories = createServerFn({ method: "GET" }).handler(async () => {
   const supabase = createClient<Database>(
     process.env.SUPABASE_URL!,
@@ -129,3 +138,39 @@ function nextMonth(yearMonth: string): string {
   date.setMonth(date.getMonth() + 1);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-01`;
 }
+
+export const getSnapshot = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { yearMonth: string }) =>
+    z.object({ yearMonth: yearMonthSchema }).parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase
+      .from("monthly_snapshots")
+      .select("*")
+      .eq("user_id", context.userId)
+      .eq("year_month", data.yearMonth)
+      .maybeSingle();
+    if (error) throw error;
+    return row;
+  });
+
+export const upsertSnapshot = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => snapshotSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("monthly_snapshots").upsert(
+      {
+        user_id: context.userId,
+        year_month: data.year_month,
+        pay_frequency: data.pay_frequency,
+        income: data.income,
+        savings: data.savings,
+        investments: data.investments,
+        debts: data.debts,
+      },
+      { onConflict: "user_id, year_month" },
+    );
+    if (error) throw error;
+    return { ok: true };
+  });
