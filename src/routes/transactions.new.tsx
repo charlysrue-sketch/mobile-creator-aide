@@ -83,7 +83,7 @@ function useTransactionDraft() {
 function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { incomeAmount, setIncomeAmount, expenses, setExpenses, frequency, setFrequency, clearDraft } =
+  const { incomeAmount, setIncomeAmount, expenses, setExpenses, frequency, setFrequency } =
     useTransactionDraft();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -149,7 +149,6 @@ function NewTransactionPage() {
         });
       }
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
-      clearDraft();
       navigate({ to: "/transactions" });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "No se pudo guardar el movimiento.";
