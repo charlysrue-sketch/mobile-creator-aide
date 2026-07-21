@@ -22,8 +22,14 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function DashboardPage() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+
+  async function handleSignOut() {
+    await signOut();
+    navigate({ to: "/auth" });
+  }
 
   const { data: transactions } = useQuery({
     queryKey: ["transactions", yearMonth],
