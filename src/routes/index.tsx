@@ -35,6 +35,7 @@ function LandingPage() {
         <div className="mt-8 flex flex-col gap-3">
           <Link
             to="/auth"
+            search={{ mode: "signup" }}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Crear cuenta gratis
@@ -42,6 +43,7 @@ function LandingPage() {
           </Link>
           <Link
             to="/auth"
+            search={{ mode: "login" }}
             className="inline-flex items-center justify-center rounded-xl border border-input bg-background px-6 py-4 text-base font-semibold text-foreground transition-colors hover:bg-accent"
           >
             Ya tengo cuenta
