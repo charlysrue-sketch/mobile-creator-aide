@@ -18,6 +18,7 @@ function AuthPage() {
   const { mode } = Route.useSearch();
   const { user } = useAuth();
   const [isLogin, setIsLogin] = useState(mode !== "signup");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -46,7 +47,10 @@ function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { full_name: fullName },
+          },
         });
         if (error) throw error;
         setMessage("Revisa tu correo para confirmar tu cuenta.");
@@ -95,6 +99,21 @@ function AuthPage() {
         </p>
 
         <form onSubmit={handleEmailAuth} className="mt-6 space-y-4">
+          {!isLogin && (
+            <label className="block">
+              <span className="text-sm font-medium text-foreground">Nombre completo</span>
+              <div className="relative mt-1">
+                <input
+                  type="text"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="w-full rounded-xl border border-input bg-background py-3 px-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                  placeholder="Tu nombre"
+                />
+              </div>
+            </label>
+          )}
           <label className="block">
             <span className="text-sm font-medium text-foreground">Correo electrónico</span>
             <div className="relative mt-1">
