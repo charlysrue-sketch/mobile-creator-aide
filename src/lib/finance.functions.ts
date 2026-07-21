@@ -1,8 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { createClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import type { Database } from "@/integrations/supabase/types";
 
 const transactionSchema = z.object({
   category_id: z.string().uuid(),
@@ -23,18 +21,16 @@ const snapshotSchema = z.object({
   debts: z.number().nonnegative(),
 });
 
-export const getCategories = createServerFn({ method: "GET" }).handler(async () => {
-  const supabase = createClient<Database>(
-    process.env.SUPABASE_URL!,
-    process.env.SUPABASE_PUBLISHABLE_KEY!,
-    {
-      auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
-    },
-  );
-  const { data, error } = await supabase.from("categories").select("*").order("name");
-  if (error) throw error;
-  return data ?? [];
-});
+export const getCategories = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data, error } = await context.supabase
+      .from("categories")
+      .select("*")
+      .order("name");
+    if (error) throw error;
+    return data ?? [];
+  });
 
 export const getTransactions = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
