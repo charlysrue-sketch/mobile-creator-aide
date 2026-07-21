@@ -10,10 +10,10 @@ export const Route = createFileRoute("/transactions/new")({
 });
 
 type IncomeFrequency = "weekly" | "biweekly" | "monthly";
-const FREQUENCIES: { value: IncomeFrequency; label: string }[] = [
-  { value: "weekly", label: "Semanal" },
-  { value: "biweekly", label: "Quincenal" },
-  { value: "monthly", label: "Mensual" },
+const FREQUENCIES: { value: IncomeFrequency; label: string; multiplier: number }[] = [
+  { value: "weekly", label: "Semanal", multiplier: 52 / 12 },
+  { value: "biweekly", label: "Quincenal", multiplier: 26 / 12 },
+  { value: "monthly", label: "Mensual", multiplier: 1 },
 ];
 
 const EXPENSE_ITEMS = [
@@ -150,21 +150,21 @@ function NewTransactionPage() {
 
             {hasIncome && (
               <div className="mt-4 rounded-xl border border-income/30 bg-income/5 p-4">
-                <p className="text-sm font-semibold text-foreground">Sugerencia</p>
+                <p className="text-sm font-semibold text-foreground">Sugerencia (mensual)</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Basado en tu ingreso, te sugerimos destinar:
+                  Basado en tu ingreso mensualizado, te sugerimos destinar:
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <div className="rounded-lg bg-card p-3 shadow-sm">
                     <p className="text-xs font-medium text-muted-foreground">10% a Ahorro</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(210 90% 60%)" }}>
-                      ${(Number(incomeAmount) * 0.1).toFixed(2)}
+                      ${(Number(incomeAmount) * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.1).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-lg bg-card p-3 shadow-sm">
                     <p className="text-xs font-medium text-muted-foreground">20% a Inversión</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(270 70% 65%)" }}>
-                      ${(Number(incomeAmount) * 0.2).toFixed(2)}
+                      ${(Number(incomeAmount) * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.2).toFixed(2)}
                     </p>
                   </div>
                 </div>
@@ -200,17 +200,20 @@ function NewTransactionPage() {
 
           {(hasIncome || hasExpense) && (
             (() => {
-              const income = Number(incomeAmount) || 0;
+              const raw = Number(incomeAmount) || 0;
+              const multiplier =
+                FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1;
+              const income = raw * multiplier;
               const savings = income * 0.1;
               const investment = income * 0.2;
               const gastos = expenseEntries.reduce((s, e) => s + e.amount, 0);
               const saldo = income - gastos - savings - investment;
               return (
                 <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
-                  <h2 className="text-base font-semibold text-foreground">Resumen</h2>
+                  <h2 className="text-base font-semibold text-foreground">Resumen mensual</h2>
                   <dl className="mt-3 space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Ingreso</dt>
+                      <dt className="text-muted-foreground">Ingreso mensual</dt>
                       <dd className="font-medium text-foreground">${income.toFixed(2)}</dd>
                     </div>
                     <div className="flex justify-between">
