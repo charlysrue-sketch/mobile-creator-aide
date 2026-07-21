@@ -37,6 +37,8 @@ function NewTransactionPage() {
   });
 
   const filteredCategories = (categories ?? []).filter((c) => c.type === type);
+  const effectiveCategoryId =
+    type === "income" ? (filteredCategories[0]?.id ?? "") : categoryId;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -51,11 +53,11 @@ function NewTransactionPage() {
           : description || null;
       await createTransaction({
         data: {
-          category_id: categoryId,
+          category_id: effectiveCategoryId,
           type,
           amount: Number(amount),
           description: finalDescription,
-          date,
+          date: type === "income" ? new Date().toISOString().split("T")[0] : date,
         },
       });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
@@ -162,6 +164,7 @@ function NewTransactionPage() {
               </div>
             )}
 
+            {type === "expense" && (
             <label className="block">
               <span className="text-sm font-medium text-foreground">Categoría</span>
               <div className="relative mt-1">
@@ -181,7 +184,9 @@ function NewTransactionPage() {
                 </select>
               </div>
             </label>
+            )}
 
+            {type === "expense" && (
             <label className="block">
               <span className="text-sm font-medium text-foreground">Fecha</span>
               <div className="relative mt-1">
@@ -195,7 +200,9 @@ function NewTransactionPage() {
                 />
               </div>
             </label>
+            )}
 
+            {type === "expense" && (
             <label className="block">
               <span className="text-sm font-medium text-foreground">Descripción (opcional)</span>
               <div className="relative mt-1">
@@ -210,13 +217,14 @@ function NewTransactionPage() {
                 />
               </div>
             </label>
+            )}
           </div>
 
           {error && <p className="mt-4 text-sm text-destructive">{error}</p>}
 
           <button
             type="submit"
-            disabled={saving || !categoryId}
+            disabled={saving || !effectiveCategoryId}
             className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
           >
             {saving ? "Guardando..." : "Guardar movimiento"}
