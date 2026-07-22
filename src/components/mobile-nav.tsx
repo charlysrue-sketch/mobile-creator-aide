@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, List, Wallet, FileBarChart } from "lucide-react";
+import { Home, List, FileBarChart } from "lucide-react";
 
 const items = [
   { to: "/dashboard", label: "Inicio", icon: Home },
