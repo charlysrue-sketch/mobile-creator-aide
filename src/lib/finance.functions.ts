@@ -198,6 +198,8 @@ const draftSchema = z.object({
   income_amount: z.number().nonnegative(),
   frequency: z.enum(["weekly", "biweekly", "monthly"]),
   expenses: z.record(z.string(), z.string()),
+  saved_income_amount: z.number().nonnegative().optional(),
+  saved_expenses: z.record(z.string(), z.string()).optional(),
 });
 
 export const getDraft = createServerFn({ method: "GET" })
@@ -216,15 +218,17 @@ export const saveDraft = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => draftSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("transaction_drafts").upsert(
-      {
-        user_id: context.userId,
-        income_amount: data.income_amount,
-        frequency: data.frequency,
-        expenses: data.expenses,
-      },
-      { onConflict: "user_id" },
-    );
+    const payload: Record<string, unknown> = {
+      user_id: context.userId,
+      income_amount: data.income_amount,
+      frequency: data.frequency,
+      expenses: data.expenses,
+    };
+    if (data.saved_income_amount !== undefined) payload.saved_income_amount = data.saved_income_amount;
+    if (data.saved_expenses !== undefined) payload.saved_expenses = data.saved_expenses;
+    const { error } = await context.supabase
+      .from("transaction_drafts")
+      .upsert(payload, { onConflict: "user_id" });
     if (error) throw error;
     return { ok: true };
   });
