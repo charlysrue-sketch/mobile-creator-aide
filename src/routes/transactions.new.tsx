@@ -174,13 +174,12 @@ function NewTransactionPage() {
     try {
       const today = new Date().toISOString().split("T")[0];
       if (hasIncome && incomeCategoryId) {
-        const freqLabel = FREQUENCIES.find((f) => f.value === frequency)?.label;
         await createTransaction({
           data: {
             category_id: incomeCategoryId,
             type: "income",
             amount: incomeDelta,
-            description: `[${freqLabel}]`,
+            description: "Ingreso",
             date: today,
           },
         });
