@@ -1,11 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, List, Wallet, FileBarChart } from "lucide-react";
+import { Home, List, FileBarChart } from "lucide-react";
 
 const items = [
   { to: "/dashboard", label: "Inicio", icon: Home },
   { to: "/transactions", label: "Movimientos", icon: List },
   { to: "/reports", label: "Reportes", icon: FileBarChart },
-  { to: "/budget", label: "Finanzas", icon: Wallet },
 ];
 
 export function MobileNav() {
