@@ -5,6 +5,7 @@ import { Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: z.object({
@@ -17,6 +18,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { mode } = Route.useSearch();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [isLogin, setIsLogin] = useState(mode !== "signup");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -53,10 +55,10 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        setMessage("Revisa tu correo para confirmar tu cuenta.");
+        setMessage(t("auth.confirmEmail"));
       }
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Ocurrió un error.";
+      const message = err instanceof Error ? err.message : t("auth.genericError");
       setError(message);
     } finally {
       setLoading(false);
@@ -74,7 +76,7 @@ function AuthPage() {
       if (result.redirected) return;
       navigate({ to: "/dashboard" });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "No se pudo iniciar sesión con Google.";
+      const message = err instanceof Error ? err.message : t("auth.googleError");
       setError(message);
       setLoading(false);
     }
@@ -84,24 +86,22 @@ function AuthPage() {
     <div className="flex min-h-screen flex-col bg-background px-6">
       <header className="safe-top py-5">
         <Link to="/" className="text-sm font-medium text-primary">
-          ← Volver al inicio
+          {t("auth.back")}
         </Link>
       </header>
 
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-12">
         <h1 className="text-3xl font-bold text-foreground">
-          {isLogin ? "Bienvenido" : "Crear cuenta"}
+          {isLogin ? t("auth.welcome") : t("auth.createAccount")}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          {isLogin
-            ? "Inicia sesión para continuar"
-            : "Regístrate y comienza a controlar tus finanzas"}
+          {isLogin ? t("auth.loginSubtitle") : t("auth.signupSubtitle")}
         </p>
 
         <form onSubmit={handleEmailAuth} className="mt-6 space-y-4">
           {!isLogin && (
             <label className="block">
-              <span className="text-sm font-medium text-foreground">Nombre completo</span>
+              <span className="text-sm font-medium text-foreground">{t("auth.fullName")}</span>
               <div className="relative mt-1">
                 <input
                   type="text"
@@ -109,13 +109,13 @@ function AuthPage() {
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="w-full rounded-xl border border-input bg-background py-3 px-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                  placeholder="Tu nombre"
+                  placeholder={t("auth.fullNamePlaceholder")}
                 />
               </div>
             </label>
           )}
           <label className="block">
-            <span className="text-sm font-medium text-foreground">Correo electrónico</span>
+            <span className="text-sm font-medium text-foreground">{t("auth.email")}</span>
             <div className="relative mt-1">
               <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -130,7 +130,7 @@ function AuthPage() {
           </label>
 
           <label className="block">
-            <span className="text-sm font-medium text-foreground">Contraseña</span>
+            <span className="text-sm font-medium text-foreground">{t("auth.password")}</span>
             <div className="relative mt-1">
               <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
               <input
@@ -160,7 +160,7 @@ function AuthPage() {
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
           >
-            {isLogin ? "Iniciar sesión" : "Crear cuenta"}
+            {isLogin ? t("auth.login") : t("auth.createAccount")}
             <ArrowRight className="h-4 w-4" />
           </button>
 
@@ -170,7 +170,7 @@ function AuthPage() {
                 to="/reset-password"
                 className="text-sm font-medium text-primary hover:underline"
               >
-                ¿Olvidaste tu contraseña?
+                {t("auth.forgot")}
               </Link>
             </div>
           )}
@@ -181,7 +181,7 @@ function AuthPage() {
             <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center">
-            <span className="bg-background px-2 text-xs text-muted-foreground">o</span>
+            <span className="bg-background px-2 text-xs text-muted-foreground">{t("auth.or")}</span>
           </div>
         </div>
 
@@ -191,13 +191,13 @@ function AuthPage() {
           className="flex w-full items-center justify-center gap-3 rounded-xl border border-input bg-background py-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-accent disabled:opacity-60"
         >
           <GoogleIcon />
-          Continuar con Google
+          {t("auth.google")}
         </button>
 
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          {isLogin ? "¿No tienes cuenta?" : "¿Ya tienes cuenta?"}{" "}
+          {isLogin ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
           <button onClick={() => setIsLogin(!isLogin)} className="font-semibold text-primary">
-            {isLogin ? "Crear una" : "Inicia sesión"}
+            {isLogin ? t("auth.createOne") : t("auth.signIn")}
           </button>
         </p>
       </main>
