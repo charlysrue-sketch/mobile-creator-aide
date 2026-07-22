@@ -186,7 +186,7 @@ function ReportsPage() {
   );
 }
 
-function translateExpense(name: string, translate: (k: string) => string): string | null {
+function translateExpense(name: string, translate: (k: string) => string): string {
   const key = `expense.${name}`;
   const val = translate(key);
   return val === key ? name : val;
