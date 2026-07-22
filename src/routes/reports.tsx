@@ -38,7 +38,7 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function ReportsPage() {
-  const { t, formatMonth } = useLanguage();
+  const { t: tr, formatMonth } = useLanguage();
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
@@ -65,8 +65,8 @@ function ReportsPage() {
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <header className="safe-top bg-primary px-6 pb-6 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
-          <h1 className="text-2xl font-bold">{t("reports.title")}</h1>
-          <p className="mt-1 text-sm opacity-90">{t("reports.subtitle")}</p>
+          <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
+          <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
         </div>
       </header>
 
@@ -75,13 +75,13 @@ function ReportsPage() {
           <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
             <FileBarChart className="mx-auto h-10 w-10 text-muted-foreground" />
             <p className="mt-3 text-sm text-muted-foreground">
-              {t("reports.empty")}
+              {tr("reports.empty")}
             </p>
             <Link
               to="/transactions/new"
               className="mt-4 inline-block text-sm font-medium text-primary"
             >
-              {t("reports.add")}
+              {tr("reports.add")}
             </Link>
           </div>
         ) : (
@@ -103,7 +103,7 @@ function ReportsPage() {
                 if (t.type !== "expense") continue;
                 const cat = categoriesById.get(t.category_id);
                 const rawName = cat?.name ?? t.category_id;
-                const name = translateExpense(rawName, t);
+                const name = translateExpense(rawName, tr);
                 const prev = byCategory.get(t.category_id) ?? { name, total: 0 };
                 prev.total += t.amount;
                 byCategory.set(t.category_id, prev);
@@ -127,7 +127,7 @@ function ReportsPage() {
                     <div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                        {t("reports.income")}
+                        {tr("reports.income")}
                       </div>
                       <p className="mt-1 text-sm font-semibold text-income">
                         {formatCurrency(income)}
@@ -136,14 +136,14 @@ function ReportsPage() {
                     <div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <ArrowDownRight className="h-3.5 w-3.5" />
-                        {t("reports.expense")}
+                        {tr("reports.expense")}
                       </div>
                       <p className="mt-1 text-sm font-semibold text-expense">
                         {formatCurrency(expense)}
                       </p>
                     </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">{t("reports.balance")}</div>
+                      <div className="text-xs text-muted-foreground">{tr("reports.balance")}</div>
                       <p
                         className={`mt-1 text-sm font-semibold ${
                           balance >= 0 ? "text-income" : "text-expense"
@@ -157,7 +157,7 @@ function ReportsPage() {
                   {catRows.length > 0 && (
                     <div className="border-t border-border px-4 py-3">
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        {t("reports.byCategory")}
+                        {tr("reports.byCategory")}
                       </p>
                       <ul className="mt-2 space-y-1.5">
                         {catRows.map((r) => (
