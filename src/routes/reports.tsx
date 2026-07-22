@@ -103,7 +103,7 @@ function ReportsPage() {
                 if (t.type !== "expense") continue;
                 const cat = categoriesById.get(t.category_id);
                 const rawName = cat?.name ?? t.category_id;
-                const name = translateExpense(rawName, translate) ?? rawName;
+                const name = translateExpense(rawName, t);
                 const prev = byCategory.get(t.category_id) ?? { name, total: 0 };
                 prev.total += t.amount;
                 byCategory.set(t.category_id, prev);
