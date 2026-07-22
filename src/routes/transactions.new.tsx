@@ -4,16 +4,17 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, DollarSign } from "lucide-react";
 import { createTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/transactions/new")({
   component: NewTransactionPage,
 });
 
 type IncomeFrequency = "weekly" | "biweekly" | "monthly";
-const FREQUENCIES: { value: IncomeFrequency; label: string; multiplier: number }[] = [
-  { value: "weekly", label: "Semanal", multiplier: 52 / 12 },
-  { value: "biweekly", label: "Quincenal", multiplier: 26 / 12 },
-  { value: "monthly", label: "Mensual", multiplier: 1 },
+const FREQUENCIES: { value: IncomeFrequency; labelKey: string; multiplier: number }[] = [
+  { value: "weekly", labelKey: "tx.weekly", multiplier: 52 / 12 },
+  { value: "biweekly", labelKey: "tx.biweekly", multiplier: 26 / 12 },
+  { value: "monthly", labelKey: "tx.monthly", multiplier: 1 },
 ];
 
 const EXPENSE_ITEMS = [
@@ -121,6 +122,7 @@ function useTransactionDraft() {
 function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { t } = useLanguage();
   const {
     incomeAmount,
     setIncomeAmount,
@@ -157,15 +159,15 @@ function NewTransactionPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!hasIncome && !hasExpense) {
-      setError("Ingresa un monto de ingreso o de gasto.");
+      setError(t("tx.errNoAmount"));
       return;
     }
     if (hasIncome && !incomeCategoryId) {
-      setError("No se pudo cargar la categoría de ingreso. Recarga la página.");
+      setError(t("tx.errIncomeCat"));
       return;
     }
     if (hasExpense && expenseCategories.length === 0) {
-      setError("No se pudieron cargar las categorías de gasto. Recarga la página.");
+      setError(t("tx.errExpenseCat"));
       return;
     }
     setSaving(true);
@@ -179,7 +181,7 @@ function NewTransactionPage() {
             category_id: incomeCategoryId,
             type: "income",
             amount: incomeDelta,
-            description: "Ingreso",
+            description: t("tx.income"),
             date: today,
           },
         });
@@ -217,7 +219,7 @@ function NewTransactionPage() {
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       navigate({ to: "/transactions" });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "No se pudo guardar el movimiento.";
+      const message = err instanceof Error ? err.message : t("tx.errSave");
       setError(message);
     } finally {
       setSaving(false);
@@ -232,15 +234,15 @@ function NewTransactionPage() {
           className="mt-4 flex items-center gap-2 text-sm font-medium text-muted-foreground"
         >
           <ArrowLeft className="h-4 w-4" />
-          Volver
+          {t("tx.back")}
         </button>
 
         <form onSubmit={handleSubmit} className="py-4">
           <section className="rounded-2xl bg-card p-4 shadow-sm">
-            <h2 className="text-base font-semibold text-foreground">Ingreso</h2>
+            <h2 className="text-base font-semibold text-foreground">{t("tx.income")}</h2>
 
             <div className="mt-3">
-              <span className="text-sm font-medium text-foreground">Frecuencia</span>
+              <span className="text-sm font-medium text-foreground">{t("tx.frequency")}</span>
               <div className="mt-2 grid grid-cols-3 gap-2 rounded-xl bg-muted p-1">
                 {FREQUENCIES.map((f) => (
                   <button
@@ -251,14 +253,14 @@ function NewTransactionPage() {
                       frequency === f.value ? "bg-income text-white" : "text-muted-foreground"
                     }`}
                   >
-                    {f.label}
+                    {t(f.labelKey)}
                   </button>
                 ))}
               </div>
             </div>
 
             <label className="mt-4 block">
-              <span className="text-sm font-medium text-foreground">Monto</span>
+              <span className="text-sm font-medium text-foreground">{t("tx.amount")}</span>
               <div className="relative mt-1">
                 <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                 <input
@@ -275,19 +277,19 @@ function NewTransactionPage() {
 
             {hasIncome && (
               <div className="mt-4 rounded-xl border border-income/30 bg-income/5 p-4">
-                <p className="text-sm font-semibold text-foreground">Sugerencia (mensual)</p>
+                <p className="text-sm font-semibold text-foreground">{t("tx.suggestion")}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Basado en tu ingreso mensualizado, te sugerimos destinar:
+                  {t("tx.suggestionDesc")}
                 </p>
                 <div className="mt-3 grid grid-cols-2 gap-3">
                   <div className="rounded-lg bg-card p-3 shadow-sm">
-                    <p className="text-xs font-medium text-muted-foreground">10% a Ahorro</p>
+                    <p className="text-xs font-medium text-muted-foreground">{t("tx.savings10")}</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(210 90% 60%)" }}>
                       ${(Number(incomeAmount) * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.1).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-lg bg-card p-3 shadow-sm">
-                    <p className="text-xs font-medium text-muted-foreground">20% a Inversión</p>
+                    <p className="text-xs font-medium text-muted-foreground">{t("tx.investment20")}</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(270 70% 65%)" }}>
                       ${(Number(incomeAmount) * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.2).toFixed(2)}
                     </p>
@@ -298,12 +300,12 @@ function NewTransactionPage() {
           </section>
 
           <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
-            <h2 className="text-base font-semibold text-foreground">Gasto</h2>
+            <h2 className="text-base font-semibold text-foreground">{t("tx.expense")}</h2>
 
             <div className="mt-3 space-y-3">
               {EXPENSE_ITEMS.map((item) => (
                 <label key={item} className="block">
-                  <span className="text-sm font-medium text-foreground">{item}</span>
+                  <span className="text-sm font-medium text-foreground">{t(`expense.${item}`)}</span>
                   <div className="relative mt-1">
                     <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                     <input
@@ -332,30 +334,30 @@ function NewTransactionPage() {
               const saldo = income - gastos - savings - investment;
               return (
                 <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
-                  <h2 className="text-base font-semibold text-foreground">Resumen mensual</h2>
+                  <h2 className="text-base font-semibold text-foreground">{t("tx.summary")}</h2>
                   <dl className="mt-3 space-y-2 text-sm">
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Ingreso mensual</dt>
+                      <dt className="text-muted-foreground">{t("tx.monthlyIncome")}</dt>
                       <dd className="font-medium text-foreground">${income.toFixed(2)}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Gastos</dt>
+                      <dt className="text-muted-foreground">{t("tx.expenses")}</dt>
                       <dd className="font-medium text-expense">-${gastos.toFixed(2)}</dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Ahorro (10%)</dt>
+                      <dt className="text-muted-foreground">{t("tx.savingsRow")}</dt>
                       <dd className="font-medium" style={{ color: "hsl(210 90% 60%)" }}>
                         -${savings.toFixed(2)}
                       </dd>
                     </div>
                     <div className="flex justify-between">
-                      <dt className="text-muted-foreground">Inversión (20%)</dt>
+                      <dt className="text-muted-foreground">{t("tx.investmentRow")}</dt>
                       <dd className="font-medium" style={{ color: "hsl(270 70% 65%)" }}>
                         -${investment.toFixed(2)}
                       </dd>
                     </div>
                     <div className="mt-2 flex justify-between border-t border-border pt-2">
-                      <dt className="font-semibold text-foreground">Saldo</dt>
+                      <dt className="font-semibold text-foreground">{t("tx.balance")}</dt>
                       <dd
                         className={`text-lg font-bold ${saldo >= 0 ? "text-income" : "text-expense"}`}
                       >
@@ -375,7 +377,7 @@ function NewTransactionPage() {
             disabled={saving || (!hasIncome && !hasExpense)}
             className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
           >
-            {saving ? "Guardando..." : "Guardar movimiento"}
+            {saving ? t("tx.saving") : t("tx.save")}
           </button>
         </form>
       </div>
