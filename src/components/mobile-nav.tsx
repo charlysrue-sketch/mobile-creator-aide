@@ -1,14 +1,16 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, List, FileBarChart } from "lucide-react";
+import { useLanguage } from "@/hooks/use-language";
 
 const items = [
-  { to: "/dashboard", label: "Inicio", icon: Home },
-  { to: "/transactions", label: "Movimientos", icon: List },
-  { to: "/reports", label: "Reportes", icon: FileBarChart },
+  { to: "/dashboard", key: "nav.home", icon: Home },
+  { to: "/transactions", key: "nav.transactions", icon: List },
+  { to: "/reports", key: "nav.reports", icon: FileBarChart },
 ];
 
 export function MobileNav() {
   const location = useLocation();
+  const { t } = useLanguage();
 
   return (
     <nav className="safe-bottom fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-card/95 backdrop-blur-sm">
@@ -24,7 +26,7 @@ export function MobileNav() {
               }`}
             >
               <item.icon className="h-5 w-5" />
-              {item.label}
+              {t(item.key)}
             </Link>
           );
         })}

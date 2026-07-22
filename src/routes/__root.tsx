@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AuthProvider } from "../hooks/use-auth";
+import { LanguageProvider, FloatingLanguageToggle } from "../hooks/use-language";
 import { supabase } from "../integrations/supabase/client";
 
 function NotFoundComponent() {
@@ -142,9 +143,12 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <Outlet />
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <FloatingLanguageToggle />
+          <Outlet />
+        </AuthProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

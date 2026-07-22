@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
@@ -24,6 +25,7 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 function DashboardPage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -42,7 +44,7 @@ function DashboardPage() {
     profile?.full_name?.trim() ||
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.user_metadata?.name as string | undefined) ||
-    "Usuario";
+    t("dashboard.defaultUser");
 
 
   async function handleSignOut() {
@@ -78,33 +80,33 @@ function DashboardPage() {
         <div className="mx-auto max-w-md">
           <div className="flex items-start justify-between">
             <div>
-              <p className="text-sm opacity-90">Hola,</p>
+              <p className="text-sm opacity-90">{t("dashboard.hello")}</p>
               <h1 className="text-lg font-semibold">{displayName}</h1>
             </div>
             <button
               onClick={handleSignOut}
-              aria-label="Cerrar sesión"
+              aria-label={t("dashboard.signOut")}
               className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-white/25"
             >
               <LogOut className="h-5 w-5" />
             </button>
           </div>
           <div className="mt-4">
-            <p className="text-sm opacity-90">Balance total</p>
+            <p className="text-sm opacity-90">{t("dashboard.balance")}</p>
             <p className="text-4xl font-bold tracking-tight">{formatCurrency(balance)}</p>
           </div>
           <div className="mt-4 flex gap-3">
             <div className="flex-1 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
               <div className="flex items-center gap-1 text-sm opacity-90">
                 <ArrowUpRight className="h-4 w-4" />
-                Ingresos
+                {t("dashboard.income")}
               </div>
               <p className="mt-1 text-lg font-semibold">{formatCurrency(income)}</p>
             </div>
             <div className="flex-1 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
               <div className="flex items-center gap-1 text-sm opacity-90">
                 <ArrowDownRight className="h-4 w-4" />
-                Gastos
+                {t("dashboard.expense")}
               </div>
               <p className="mt-1 text-lg font-semibold">{formatCurrency(expense)}</p>
             </div>
@@ -114,9 +116,9 @@ function DashboardPage() {
 
       <main className="mx-auto w-full max-w-md px-4 pt-6">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-foreground">Movimientos recientes</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t("dashboard.recent")}</h2>
           <Link to="/transactions" className="text-sm font-medium text-primary">
-            Ver todos
+            {t("dashboard.seeAll")}
           </Link>
         </div>
 
@@ -137,7 +139,7 @@ function DashboardPage() {
                     <p className="font-medium text-foreground">
                       {t.description ||
                         categories?.find((c: Category) => c.id === t.category_id)?.name ||
-                        "Movimiento"}
+                        "—"}
                     </p>
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
@@ -156,7 +158,7 @@ function DashboardPage() {
 
       <Link
         to="/transactions/new"
-        aria-label="Agregar nuevo movimiento"
+        aria-label={t("dashboard.addNew")}
         className="fixed bottom-24 right-4 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
       >
         <Plus className="h-7 w-7" />
@@ -168,12 +170,13 @@ function DashboardPage() {
 }
 
 function EmptyState() {
+  const { t } = useLanguage();
   return (
     <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
       <Wallet className="mx-auto h-10 w-10 text-muted-foreground" />
-      <p className="mt-3 text-sm text-muted-foreground">Aún no tienes movimientos este mes.</p>
+      <p className="mt-3 text-sm text-muted-foreground">{t("dashboard.empty")}</p>
       <Link to="/transactions/new" className="mt-4 inline-block text-sm font-medium text-primary">
-        Agregar el primero
+        {t("dashboard.addFirst")}
       </Link>
     </div>
   );
