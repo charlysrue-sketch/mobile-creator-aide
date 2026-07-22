@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2, ArrowUpRight, ArrowDownRight, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { useState } from "react";
 import { getTransactions, getCategories, deleteTransaction, updateTransaction } from "@/lib/finance.functions";
-import { formatCurrency, formatYearMonth } from "@/lib/utils";
+import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import type { Database } from "@/integrations/supabase/types";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/transactions/")({
   component: TransactionsListPage,
@@ -15,6 +16,7 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function TransactionsListPage() {
+  const { t, formatMonth } = useLanguage();
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const now = new Date();
   const [yearMonth, setYearMonth] = useState(
@@ -47,12 +49,15 @@ function TransactionsListPage() {
   }
 
   async function handleEdit(t: Transaction) {
-    const raw = window.prompt("Nuevo monto", String(t.amount));
+    const raw = window.prompt(txListLabel("newAmount"), String(t.amount));
     if (raw === null) return;
     const amount = Number(raw.replace(",", "."));
     if (!Number.isFinite(amount) || amount <= 0) return;
     await updateTransaction({ data: { id: t.id, amount } });
     refetch();
+  }
+  function txListLabel(key: "newAmount") {
+    return t(`txlist.${key}`);
   }
 
   return (
@@ -62,17 +67,17 @@ function TransactionsListPage() {
           <button
             onClick={() => shiftMonth(-1)}
             className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
-            aria-label="Mes anterior"
+            aria-label={t("txlist.prev")}
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
           <p className="text-sm font-semibold capitalize text-foreground">
-            {formatYearMonth(yearMonth)}
+            {formatMonth(yearMonth)}
           </p>
           <button
             onClick={() => shiftMonth(1)}
             className="grid h-9 w-9 place-items-center rounded-full text-muted-foreground hover:bg-muted"
-            aria-label="Mes siguiente"
+            aria-label={t("txlist.next")}
           >
             <ChevronRight className="h-5 w-5" />
           </button>
@@ -81,9 +86,9 @@ function TransactionsListPage() {
         <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-2">
           {(
             [
-              ["all", "Todos"],
-              ["income", "Ingresos"],
-              ["expense", "Gastos"],
+              ["all", t("txlist.all")],
+              ["income", t("txlist.income")],
+              ["expense", t("txlist.expense")],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -103,7 +108,7 @@ function TransactionsListPage() {
         <div className="mt-4 space-y-3">
           {filtered.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              No hay movimientos en este mes.
+              {t("txlist.empty")}
             </p>
           ) : (
             filtered.map((t) => (
@@ -125,7 +130,7 @@ function TransactionsListPage() {
                     <p className="truncate font-medium text-foreground">
                       {t.description ||
                         categories?.find((c: Category) => c.id === t.category_id)?.name ||
-                        "Movimiento"}
+                        "—"}
                     </p>
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
@@ -140,14 +145,14 @@ function TransactionsListPage() {
                   <button
                     onClick={() => handleEdit(t)}
                     className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
-                    aria-label="Editar"
+                    aria-label={txListLabel2("edit")}
                   >
                     <Pencil className="h-4 w-4" />
                   </button>
                   <button
                     onClick={() => handleDelete(t.id)}
                     className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
-                    aria-label="Eliminar"
+                    aria-label={txListLabel2("delete")}
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -160,7 +165,7 @@ function TransactionsListPage() {
 
       <Link
         to="/transactions/new"
-        aria-label="Agregar nuevo movimiento"
+        aria-label={t("dashboard.addNew")}
         className="fixed bottom-24 right-4 z-50 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/30"
       >
         <Plus className="h-7 w-7" />
@@ -169,4 +174,7 @@ function TransactionsListPage() {
       <MobileNav />
     </div>
   );
+  function txListLabel2(k: "edit" | "delete") {
+    return t(`txlist.${k}`);
+  }
 }

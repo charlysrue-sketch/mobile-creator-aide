@@ -6,6 +6,7 @@ import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/reports")({
   ssr: false,
@@ -36,27 +37,8 @@ export const Route = createFileRoute("/reports")({
 type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
-const MONTH_NAMES = [
-  "Enero",
-  "Febrero",
-  "Marzo",
-  "Abril",
-  "Mayo",
-  "Junio",
-  "Julio",
-  "Agosto",
-  "Septiembre",
-  "Octubre",
-  "Noviembre",
-  "Diciembre",
-];
-
-function formatMonthLabel(yearMonth: string): string {
-  const [y, m] = yearMonth.split("-").map(Number);
-  return `${MONTH_NAMES[m - 1]} ${y}`;
-}
-
 function ReportsPage() {
+  const { t, formatMonth } = useLanguage();
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
@@ -83,8 +65,8 @@ function ReportsPage() {
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <header className="safe-top bg-primary px-6 pb-6 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
-          <h1 className="text-2xl font-bold">Reportes</h1>
-          <p className="mt-1 text-sm opacity-90">Resumen de tus movimientos por mes</p>
+          <h1 className="text-2xl font-bold">{t("reports.title")}</h1>
+          <p className="mt-1 text-sm opacity-90">{t("reports.subtitle")}</p>
         </div>
       </header>
 
@@ -93,13 +75,13 @@ function ReportsPage() {
           <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
             <FileBarChart className="mx-auto h-10 w-10 text-muted-foreground" />
             <p className="mt-3 text-sm text-muted-foreground">
-              Aún no hay movimientos para reportar.
+              {t("reports.empty")}
             </p>
             <Link
               to="/transactions/new"
               className="mt-4 inline-block text-sm font-medium text-primary"
             >
-              Agregar movimiento
+              {t("reports.add")}
             </Link>
           </div>
         ) : (
@@ -120,7 +102,8 @@ function ReportsPage() {
               for (const t of items) {
                 if (t.type !== "expense") continue;
                 const cat = categoriesById.get(t.category_id);
-                const name = cat?.name ?? "Sin categoría";
+                const rawName = cat?.name ?? t.category_id;
+                const name = translateExpense(rawName, translate) ?? rawName;
                 const prev = byCategory.get(t.category_id) ?? { name, total: 0 };
                 prev.total += t.amount;
                 byCategory.set(t.category_id, prev);
@@ -136,7 +119,7 @@ function ReportsPage() {
                 >
                   <div className="border-b border-border px-4 py-3">
                     <h2 className="text-base font-semibold text-foreground">
-                      {formatMonthLabel(month)}
+                      {formatMonth(month)}
                     </h2>
                   </div>
 
@@ -144,7 +127,7 @@ function ReportsPage() {
                     <div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <ArrowUpRight className="h-3.5 w-3.5" />
-                        Ingresos
+                        {t("reports.income")}
                       </div>
                       <p className="mt-1 text-sm font-semibold text-income">
                         {formatCurrency(income)}
@@ -153,14 +136,14 @@ function ReportsPage() {
                     <div>
                       <div className="flex items-center gap-1 text-xs text-muted-foreground">
                         <ArrowDownRight className="h-3.5 w-3.5" />
-                        Gastos
+                        {t("reports.expense")}
                       </div>
                       <p className="mt-1 text-sm font-semibold text-expense">
                         {formatCurrency(expense)}
                       </p>
                     </div>
                     <div>
-                      <div className="text-xs text-muted-foreground">Saldo</div>
+                      <div className="text-xs text-muted-foreground">{t("reports.balance")}</div>
                       <p
                         className={`mt-1 text-sm font-semibold ${
                           balance >= 0 ? "text-income" : "text-expense"
@@ -174,7 +157,7 @@ function ReportsPage() {
                   {catRows.length > 0 && (
                     <div className="border-t border-border px-4 py-3">
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                        Gastos por categoría
+                        {t("reports.byCategory")}
                       </p>
                       <ul className="mt-2 space-y-1.5">
                         {catRows.map((r) => (
@@ -201,4 +184,10 @@ function ReportsPage() {
       <MobileNav />
     </div>
   );
+}
+
+function translateExpense(name: string, translate: (k: string) => string): string | null {
+  const key = `expense.${name}`;
+  const val = translate(key);
+  return val === key ? name : val;
 }
