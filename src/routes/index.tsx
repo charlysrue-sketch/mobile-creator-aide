@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Shield, Smartphone, TrendingUp } from "lucide-react";
 import type { ComponentType } from "react";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
 });
 
 function LandingPage() {
+  const { t } = useLanguage();
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="safe-top px-6 py-5">
@@ -15,21 +17,20 @@ function LandingPage() {
             <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
               <TrendingUp className="h-5 w-5" />
             </div>
-            <span className="font-semibold">Finanzas</span>
+            <span className="font-semibold">{t("brand")}</span>
           </div>
           <Link to="/auth" className="text-sm font-medium text-foreground">
-            Entrar
+            {t("landing.enter")}
           </Link>
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-12 pt-8 text-center">
         <h1 className="text-4xl font-bold leading-tight tracking-tight text-foreground">
-          Tu dinero, <span className="text-primary">bajo control</span>
+          {t("landing.title.a")} <span className="text-primary">{t("landing.title.b")}</span>
         </h1>
         <p className="mt-4 text-base text-muted-foreground">
-          Registra ingresos y gastos por categoría, establece presupuestos mensuales y visualiza tu
-          balance en cualquier momento.
+          {t("landing.subtitle")}
         </p>
 
         <div className="mt-8 flex flex-col gap-3">
@@ -38,7 +39,7 @@ function LandingPage() {
             search={{ mode: "signup" }}
             className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Crear cuenta gratis
+            {t("landing.signup")}
             <ArrowRight className="h-5 w-5" />
           </Link>
           <Link
@@ -46,31 +47,31 @@ function LandingPage() {
             search={{ mode: "login" }}
             className="inline-flex items-center justify-center rounded-xl border border-input bg-background px-6 py-4 text-base font-semibold text-foreground transition-colors hover:bg-accent"
           >
-            Ya tengo cuenta
+            {t("landing.login")}
           </Link>
         </div>
 
         <div className="mt-12 grid gap-4">
           <FeatureCard
             icon={Smartphone}
-            title="App para tu teléfono"
-            description="Instálala en Android o iOS desde el navegador."
+            title={t("landing.feature1.title")}
+            description={t("landing.feature1.desc")}
           />
           <FeatureCard
             icon={Shield}
-            title="Tus datos seguros"
-            description="Cada usuario accede solo a su información con cuenta protegida."
+            title={t("landing.feature2.title")}
+            description={t("landing.feature2.desc")}
           />
           <FeatureCard
             icon={TrendingUp}
-            title="Presupuestos claros"
-            description="Sigue tus gastos por categoría y no te pases del límite."
+            title={t("landing.feature3.title")}
+            description={t("landing.feature3.desc")}
           />
         </div>
       </main>
 
       <footer className="py-6 text-center text-xs text-muted-foreground">
-        Finanzas Personales — creado con Lovable
+        {t("landing.footer")}
       </footer>
     </div>
   );
