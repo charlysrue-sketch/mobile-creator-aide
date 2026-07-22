@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect } from "react";
 import { Lock, ArrowRight } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useLanguage } from "@/hooks/use-language";
 
 export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
@@ -9,6 +10,7 @@ export const Route = createFileRoute("/reset-password")({
 
 function ResetPasswordPage() {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,18 +20,18 @@ function ResetPasswordPage() {
   useEffect(() => {
     const hash = window.location.hash;
     if (!hash.includes("type=recovery")) {
-      setError("Enlace de recuperación no válido o expirado.");
+      setError(t("reset.invalidLink"));
     }
-  }, []);
+  }, [t]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (password !== confirm) {
-      setError("Las contraseñas no coinciden.");
+      setError(t("reset.mismatch"));
       return;
     }
     if (password.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres.");
+      setError(t("reset.tooShort"));
       return;
     }
 
@@ -42,7 +44,7 @@ function ResetPasswordPage() {
       setSuccess(true);
       setTimeout(() => navigate({ to: "/auth" }), 2000);
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "No se pudo actualizar la contraseña.";
+      const message = err instanceof Error ? err.message : t("reset.updateError");
       setError(message);
     } finally {
       setLoading(false);
@@ -52,22 +54,22 @@ function ResetPasswordPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background px-6">
       <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center pb-12">
-        <h1 className="text-3xl font-bold text-foreground">Nueva contraseña</h1>
+        <h1 className="text-3xl font-bold text-foreground">{t("reset.title")}</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Ingresa y confirma tu nueva contraseña.
+          {t("reset.subtitle")}
         </p>
 
         {success ? (
           <div className="mt-6 rounded-2xl bg-primary/10 p-6 text-center">
-            <p className="font-semibold text-primary">Contraseña actualizada</p>
+            <p className="font-semibold text-primary">{t("reset.success")}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Te redirigimos al inicio de sesión.
+              {t("reset.redirect")}
             </p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <label className="block">
-              <span className="text-sm font-medium text-foreground">Nueva contraseña</span>
+              <span className="text-sm font-medium text-foreground">{t("reset.new")}</span>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                 <input
@@ -83,7 +85,7 @@ function ResetPasswordPage() {
             </label>
 
             <label className="block">
-              <span className="text-sm font-medium text-foreground">Confirmar contraseña</span>
+              <span className="text-sm font-medium text-foreground">{t("reset.confirm")}</span>
               <div className="relative mt-1">
                 <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                 <input
@@ -105,7 +107,7 @@ function ResetPasswordPage() {
               disabled={loading}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
             >
-              Guardar contraseña
+              {t("reset.save")}
               <ArrowRight className="h-4 w-4" />
             </button>
           </form>
