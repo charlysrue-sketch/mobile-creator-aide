@@ -148,6 +148,8 @@ export type Database = {
           expenses: Json
           frequency: string
           income_amount: number
+          saved_expenses: Json
+          saved_income_amount: number
           updated_at: string
           user_id: string
         }
@@ -156,6 +158,8 @@ export type Database = {
           expenses?: Json
           frequency?: string
           income_amount?: number
+          saved_expenses?: Json
+          saved_income_amount?: number
           updated_at?: string
           user_id: string
         }
@@ -164,6 +168,8 @@ export type Database = {
           expenses?: Json
           frequency?: string
           income_amount?: number
+          saved_expenses?: Json
+          saved_income_amount?: number
           updated_at?: string
           user_id?: string
         }

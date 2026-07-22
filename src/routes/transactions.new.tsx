@@ -34,6 +34,8 @@ function useTransactionDraft() {
   const [expenses, setExpensesState] = useState<Record<string, string>>({});
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
   const [loaded, setLoaded] = useState(false);
+  const [savedIncome, setSavedIncome] = useState(0);
+  const [savedExpenses, setSavedExpenses] = useState<Record<string, string>>({});
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load once from DB
@@ -52,6 +54,10 @@ function useTransactionDraft() {
         setExpensesState(exp);
         const freq = (row.frequency ?? "monthly") as IncomeFrequency;
         setFrequency(freq);
+        setSavedIncome(Number((row as { saved_income_amount?: number }).saved_income_amount ?? 0));
+        setSavedExpenses(
+          ((row as { saved_expenses?: Record<string, string> }).saved_expenses ?? {}),
+        );
       } catch {
         // ignore
       } finally {
@@ -103,14 +109,29 @@ function useTransactionDraft() {
     setExpenses,
     frequency,
     setFrequency,
+    savedIncome,
+    savedExpenses,
+    markSaved: (income: number, exp: Record<string, string>) => {
+      setSavedIncome(income);
+      setSavedExpenses(exp);
+    },
   };
 }
 
 function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { incomeAmount, setIncomeAmount, expenses, setExpenses, frequency, setFrequency } =
-    useTransactionDraft();
+  const {
+    incomeAmount,
+    setIncomeAmount,
+    expenses,
+    setExpenses,
+    frequency,
+    setFrequency,
+    savedIncome,
+    savedExpenses,
+    markSaved,
+  } = useTransactionDraft();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -123,11 +144,14 @@ function NewTransactionPage() {
   const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
   const incomeCategoryId = incomeCategories[0]?.id ?? "";
 
-  const hasIncome = Number(incomeAmount) > 0;
-  const expenseEntries = EXPENSE_ITEMS.map((name) => ({
-    name,
-    amount: Number(expenses[name] ?? ""),
-  })).filter((e) => e.amount > 0);
+  const currentIncome = Number(incomeAmount) || 0;
+  const incomeDelta = currentIncome - savedIncome;
+  const hasIncome = incomeDelta > 0;
+  const expenseEntries = EXPENSE_ITEMS.map((name) => {
+    const current = Number(expenses[name] ?? "") || 0;
+    const prev = Number(savedExpenses[name] ?? "") || 0;
+    return { name, amount: current, delta: current - prev };
+  }).filter((e) => e.delta > 0);
   const hasExpense = expenseEntries.length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -155,7 +179,7 @@ function NewTransactionPage() {
           data: {
             category_id: incomeCategoryId,
             type: "income",
-            amount: Number(incomeAmount),
+            amount: incomeDelta,
             description: `[${freqLabel}]`,
             date: today,
           },
@@ -168,12 +192,29 @@ function NewTransactionPage() {
           data: {
             category_id: cat.id,
             type: "expense",
-            amount: entry.amount,
+            amount: entry.delta,
             description: null,
             date: today,
           },
         });
       }
+      // Persist snapshot of what has now been saved, so we don't duplicate on next submit.
+      const newSavedExpenses: Record<string, string> = { ...savedExpenses };
+      for (const name of EXPENSE_ITEMS) {
+        const current = Number(expenses[name] ?? "") || 0;
+        if (current > 0) newSavedExpenses[name] = String(current);
+      }
+      const newSavedIncome = currentIncome > 0 ? currentIncome : savedIncome;
+      markSaved(newSavedIncome, newSavedExpenses);
+      await saveDraft({
+        data: {
+          income_amount: currentIncome,
+          frequency,
+          expenses,
+          saved_income_amount: newSavedIncome,
+          saved_expenses: newSavedExpenses,
+        },
+      }).catch(() => {});
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       navigate({ to: "/transactions" });
     } catch (err: unknown) {

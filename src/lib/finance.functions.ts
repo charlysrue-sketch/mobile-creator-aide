@@ -198,6 +198,8 @@ const draftSchema = z.object({
   income_amount: z.number().nonnegative(),
   frequency: z.enum(["weekly", "biweekly", "monthly"]),
   expenses: z.record(z.string(), z.string()),
+  saved_income_amount: z.number().nonnegative().optional(),
+  saved_expenses: z.record(z.string(), z.string()).optional(),
 });
 
 export const getDraft = createServerFn({ method: "GET" })
@@ -222,6 +224,10 @@ export const saveDraft = createServerFn({ method: "POST" })
         income_amount: data.income_amount,
         frequency: data.frequency,
         expenses: data.expenses,
+        ...(data.saved_income_amount !== undefined
+          ? { saved_income_amount: data.saved_income_amount }
+          : {}),
+        ...(data.saved_expenses !== undefined ? { saved_expenses: data.saved_expenses } : {}),
       },
       { onConflict: "user_id" },
     );
