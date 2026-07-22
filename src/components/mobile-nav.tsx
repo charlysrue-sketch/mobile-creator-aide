@@ -5,7 +5,6 @@ const items = [
   { to: "/dashboard", label: "Inicio", icon: Home },
   { to: "/transactions", label: "Movimientos", icon: List },
   { to: "/reports", label: "Reportes", icon: FileBarChart },
-  { to: "/budget", label: "Finanzas", icon: Wallet },
 ];
 
 export function MobileNav() {
