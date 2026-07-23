@@ -1,6 +1,17 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowUpRight, ArrowDownRight, FileBarChart } from "lucide-react";
+import {
+  Bar,
+  BarChart,
+  Cell,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
@@ -159,6 +170,51 @@ function ReportsPage() {
                       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                         {tr("reports.byCategory")}
                       </p>
+                      <div className="mt-3 h-56 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart
+                            data={catRows}
+                            margin={{ top: 8, right: 8, left: 0, bottom: 40 }}
+                          >
+                            <XAxis
+                              dataKey="name"
+                              tick={{ fontSize: 10 }}
+                              angle={-30}
+                              textAnchor="end"
+                              interval={0}
+                            />
+                            <YAxis tick={{ fontSize: 10 }} width={40} />
+                            <Tooltip
+                              formatter={(v: number) => formatCurrency(v)}
+                              cursor={{ fill: "var(--muted)" }}
+                            />
+                            <Bar dataKey="total" radius={[6, 6, 0, 0]}>
+                              {catRows.map((_, i) => (
+                                <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                              ))}
+                            </Bar>
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="mt-2 h-56 w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <PieChart>
+                            <Tooltip formatter={(v: number) => formatCurrency(v)} />
+                            <Pie
+                              data={catRows}
+                              dataKey="total"
+                              nameKey="name"
+                              innerRadius={40}
+                              outerRadius={75}
+                              paddingAngle={2}
+                            >
+                              {catRows.map((_, i) => (
+                                <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                              ))}
+                            </Pie>
+                          </PieChart>
+                        </ResponsiveContainer>
+                      </div>
                       <ul className="mt-2 space-y-1.5">
                         {catRows.map((r) => (
                           <li
@@ -191,3 +247,16 @@ function translateExpense(name: string, translate: (k: string) => string): strin
   const val = translate(key);
   return val === key ? name : val;
 }
+
+const CHART_COLORS = [
+  "#0d8a4f",
+  "#1f9d6b",
+  "#f59e0b",
+  "#ef4444",
+  "#3b82f6",
+  "#8b5cf6",
+  "#ec4899",
+  "#14b8a6",
+  "#f97316",
+  "#64748b",
+];
