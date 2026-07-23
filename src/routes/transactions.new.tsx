@@ -149,6 +149,8 @@ function NewTransactionPage() {
   const currentIncome = Number(incomeAmount) || 0;
   const incomeDelta = currentIncome - savedIncome;
   const hasIncome = incomeDelta > 0;
+  const showIncomeSuggestion = currentIncome > 0;
+
   const expenseEntries = EXPENSE_ITEMS.map((name) => {
     const current = Number(expenses[name] ?? "") || 0;
     const prev = Number(savedExpenses[name] ?? "") || 0;
@@ -275,7 +277,7 @@ function NewTransactionPage() {
               </div>
             </label>
 
-            {hasIncome && (
+            {showIncomeSuggestion && (
               <div className="mt-4 rounded-xl border border-income/30 bg-income/5 p-4">
                 <p className="text-sm font-semibold text-foreground">{t("tx.suggestion")}</p>
                 <p className="mt-1 text-xs text-muted-foreground">
@@ -285,18 +287,19 @@ function NewTransactionPage() {
                   <div className="rounded-lg bg-card p-3 shadow-sm">
                     <p className="text-xs font-medium text-muted-foreground">{t("tx.savings10")}</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(210 90% 60%)" }}>
-                      ${(Number(incomeAmount) * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.1).toFixed(2)}
+                      ${(currentIncome * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.1).toFixed(2)}
                     </p>
                   </div>
                   <div className="rounded-lg bg-card p-3 shadow-sm">
                     <p className="text-xs font-medium text-muted-foreground">{t("tx.investment20")}</p>
                     <p className="mt-1 text-lg font-bold" style={{ color: "hsl(270 70% 65%)" }}>
-                      ${(Number(incomeAmount) * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.2).toFixed(2)}
+                      ${(currentIncome * (FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1) * 0.2).toFixed(2)}
                     </p>
                   </div>
                 </div>
               </div>
             )}
+
           </section>
 
           <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
