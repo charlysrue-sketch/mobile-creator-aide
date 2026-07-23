@@ -149,6 +149,8 @@ function NewTransactionPage() {
   const currentIncome = Number(incomeAmount) || 0;
   const incomeDelta = currentIncome - savedIncome;
   const hasIncome = incomeDelta > 0;
+  const showIncomeSuggestion = currentIncome > 0;
+
   const expenseEntries = EXPENSE_ITEMS.map((name) => {
     const current = Number(expenses[name] ?? "") || 0;
     const prev = Number(savedExpenses[name] ?? "") || 0;
