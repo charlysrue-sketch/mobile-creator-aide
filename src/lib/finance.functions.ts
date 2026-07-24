@@ -69,6 +69,44 @@ export const createTransaction = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const upsertDailyTransaction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => transactionSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: existing, error: selErr } = await context.supabase
+      .from("transactions")
+      .select("id")
+      .eq("user_id", context.userId)
+      .eq("category_id", data.category_id)
+      .eq("type", data.type)
+      .eq("date", data.date)
+      .limit(1)
+      .maybeSingle();
+    if (selErr) throw selErr;
+    if (existing) {
+      const { error } = await context.supabase
+        .from("transactions")
+        .update({
+          amount: data.amount,
+          description: data.description,
+        })
+        .eq("id", existing.id)
+        .eq("user_id", context.userId);
+      if (error) throw error;
+    } else {
+      const { error } = await context.supabase.from("transactions").insert({
+        user_id: context.userId,
+        category_id: data.category_id,
+        type: data.type,
+        amount: data.amount,
+        description: data.description,
+        date: data.date,
+      });
+      if (error) throw error;
+    }
+    return { ok: true };
+  });
+
 export const deleteTransaction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: string) => z.string().uuid().parse(input))
