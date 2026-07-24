@@ -17,6 +17,13 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function TransactionsListPage() {
   const { t, formatMonth } = useLanguage();
+  const translateLabel = (description: string | null, categoryName?: string) => {
+    if (description === "Ingreso") return t("tx.income");
+    const key = description || categoryName;
+    if (!key) return "—";
+    const translated = t(`expense.${key}`);
+    return translated === `expense.${key}` ? key : translated;
+  };
   const [filter, setFilter] = useState<"all" | "income" | "expense">("all");
   const now = new Date();
   const [yearMonth, setYearMonth] = useState(
@@ -128,9 +135,10 @@ function TransactionsListPage() {
                   </div>
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">
-                      {t.description ||
-                        categories?.find((c: Category) => c.id === t.category_id)?.name ||
-                        "—"}
+                      {translateLabel(
+                        t.description,
+                        categories?.find((c: Category) => c.id === t.category_id)?.name,
+                      )}
                     </p>
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
