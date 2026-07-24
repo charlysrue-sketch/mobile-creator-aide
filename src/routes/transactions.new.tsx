@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, DollarSign } from "lucide-react";
-import { createTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
+import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -147,15 +147,13 @@ function NewTransactionPage() {
   const incomeCategoryId = incomeCategories[0]?.id ?? "";
 
   const currentIncome = Number(incomeAmount) || 0;
-  const incomeDelta = currentIncome - savedIncome;
-  const hasIncome = incomeDelta > 0;
+  const hasIncome = currentIncome > 0;
   const showIncomeSuggestion = currentIncome > 0;
 
   const expenseEntries = EXPENSE_ITEMS.map((name) => {
     const current = Number(expenses[name] ?? "") || 0;
-    const prev = Number(savedExpenses[name] ?? "") || 0;
-    return { name, amount: current, delta: current - prev };
-  }).filter((e) => e.delta > 0);
+    return { name, amount: current };
+  }).filter((e) => e.amount > 0);
   const hasExpense = expenseEntries.length > 0;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -178,11 +176,11 @@ function NewTransactionPage() {
     try {
       const today = new Date().toISOString().split("T")[0];
       if (hasIncome && incomeCategoryId) {
-        await createTransaction({
+        await upsertDailyTransaction({
           data: {
             category_id: incomeCategoryId,
             type: "income",
-            amount: incomeDelta,
+            amount: currentIncome,
             description: t("tx.income"),
             date: today,
           },
@@ -191,11 +189,11 @@ function NewTransactionPage() {
       for (const entry of expenseEntries) {
         const cat = expenseCategories.find((c) => c.name === entry.name);
         if (!cat) continue;
-        await createTransaction({
+        await upsertDailyTransaction({
           data: {
             category_id: cat.id,
             type: "expense",
-            amount: entry.delta,
+            amount: entry.amount,
             description: null,
             date: today,
           },
