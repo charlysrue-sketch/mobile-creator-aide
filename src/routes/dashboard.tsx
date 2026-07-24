@@ -26,6 +26,13 @@ function DashboardPage() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { t } = useLanguage();
+  const translateLabel = (description: string | null, categoryName?: string) => {
+    if (description === "Ingreso") return t("tx.income");
+    const key = description || categoryName;
+    if (!key) return "—";
+    const translated = t(`expense.${key}`);
+    return translated === `expense.${key}` ? key : translated;
+  };
   const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -137,9 +144,10 @@ function DashboardPage() {
                   </div>
                   <div>
                     <p className="font-medium text-foreground">
-                      {t.description ||
-                        categories?.find((c: Category) => c.id === t.category_id)?.name ||
-                        "—"}
+                      {translateLabel(
+                        t.description,
+                        categories?.find((c: Category) => c.id === t.category_id)?.name,
+                      )}
                     </p>
                     <p className="text-xs text-muted-foreground">{t.date}</p>
                   </div>
