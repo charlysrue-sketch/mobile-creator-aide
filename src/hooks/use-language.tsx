@@ -143,6 +143,12 @@ const translations: Record<Language, Dict> = {
     "reports.balance": "Saldo",
     "reports.byCategory": "Gastos por categoría",
     "reports.noCategory": "Sin categoría",
+    "reports.ai.title": "Asistente IA",
+    "reports.ai.subtitle": "Análisis, alertas y sugerencias sobre tus finanzas",
+    "reports.ai.run": "Analizar con IA",
+    "reports.ai.loading": "Analizando tus movimientos...",
+    "reports.ai.error": "No se pudo generar el análisis. Intenta de nuevo.",
+    "reports.ai.empty": "Registra algunos movimientos para obtener un análisis.",
 
     // Language toggle
     "lang.label": "Idioma",
@@ -268,6 +274,12 @@ const translations: Record<Language, Dict> = {
     "reports.balance": "Balance",
     "reports.byCategory": "Expenses by category",
     "reports.noCategory": "Uncategorized",
+    "reports.ai.title": "AI assistant",
+    "reports.ai.subtitle": "Analysis, alerts and suggestions about your finances",
+    "reports.ai.run": "Analyze with AI",
+    "reports.ai.loading": "Analyzing your activity...",
+    "reports.ai.error": "Could not generate the analysis. Try again.",
+    "reports.ai.empty": "Add some activity to get an analysis.",
 
     "lang.label": "Language",
   },
