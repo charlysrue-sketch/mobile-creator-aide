@@ -274,6 +274,12 @@ const translations: Record<Language, Dict> = {
     "reports.balance": "Balance",
     "reports.byCategory": "Expenses by category",
     "reports.noCategory": "Uncategorized",
+    "reports.ai.title": "AI assistant",
+    "reports.ai.subtitle": "Analysis, alerts and suggestions about your finances",
+    "reports.ai.run": "Analyze with AI",
+    "reports.ai.loading": "Analyzing your activity...",
+    "reports.ai.error": "Could not generate the analysis. Try again.",
+    "reports.ai.empty": "Add some activity to get an analysis.",
 
     "lang.label": "Language",
   },
