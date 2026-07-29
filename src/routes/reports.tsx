@@ -1,7 +1,17 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ArrowUpRight, ArrowDownRight, FileBarChart, Sparkles, Loader2 } from "lucide-react";
+import {
+  ArrowUpRight,
+  ArrowDownRight,
+  FileBarChart,
+  Sparkles,
+  Loader2,
+  CheckCircle2,
+  ShieldAlert,
+  TrendingDown,
+  PiggyBank,
+} from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -14,7 +24,7 @@ import {
   YAxis,
 } from "recharts";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
-import { analyzeFinances } from "@/lib/ai.functions";
+import { analyzeFinances, type AiAnalysis } from "@/lib/ai.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,7 +62,7 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function ReportsPage() {
   const { t: tr, formatMonth, language } = useLanguage();
-  const [aiText, setAiText] = useState<string>("");
+  const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
@@ -65,7 +75,7 @@ function ReportsPage() {
 
   const aiMutation = useMutation({
     mutationFn: () => analyzeFinances({ data: { language } }),
-    onSuccess: (res) => setAiText(res.text),
+    onSuccess: (res) => setAnalysis(res.analysis),
   });
 
   const categoriesById = new Map<string, Category>(
@@ -90,56 +100,14 @@ function ReportsPage() {
       </header>
 
       <main className="mx-auto w-full max-w-md px-4 pt-6">
-        <section className="mb-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 shadow-sm">
-          <div className="flex items-start gap-3 px-4 py-4">
-            <div className="rounded-xl bg-primary/15 p-2 text-primary">
-              <Sparkles className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h2 className="text-base font-semibold text-foreground">
-                {tr("reports.ai.title")}
-              </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {tr("reports.ai.subtitle")}
-              </p>
-            </div>
-          </div>
-          <div className="px-4 pb-4">
-            <button
-              type="button"
-              onClick={() => aiMutation.mutate()}
-              disabled={aiMutation.isPending || (transactions?.length ?? 0) === 0}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm disabled:opacity-60"
-            >
-              {aiMutation.isPending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {tr("reports.ai.loading")}
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" />
-                  {tr("reports.ai.run")}
-                </>
-              )}
-            </button>
-            {(transactions?.length ?? 0) === 0 && (
-              <p className="mt-2 text-center text-xs text-muted-foreground">
-                {tr("reports.ai.empty")}
-              </p>
-            )}
-            {aiMutation.isError && (
-              <p className="mt-2 text-center text-xs text-expense">
-                {tr("reports.ai.error")}
-              </p>
-            )}
-            {aiText && (
-              <div className="mt-3 whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-foreground shadow-inner">
-                {aiText}
-              </div>
-            )}
-          </div>
-        </section>
+        <AiAssistantSection
+          analysis={analysis}
+          isPending={aiMutation.isPending}
+          isError={aiMutation.isError}
+          hasData={(transactions?.length ?? 0) > 0}
+          onRun={() => aiMutation.mutate()}
+          tr={tr}
+        />
 
         {months.length === 0 ? (
           <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
@@ -305,6 +273,212 @@ function translateExpense(name: string, translate: (k: string) => string): strin
   const key = `expense.${name}`;
   const val = translate(key);
   return val === key ? name : val;
+}
+
+function AiAssistantSection({
+  analysis,
+  isPending,
+  isError,
+  hasData,
+  onRun,
+  tr,
+}: {
+  analysis: AiAnalysis | null;
+  isPending: boolean;
+  isError: boolean;
+  hasData: boolean;
+  onRun: () => void;
+  tr: (k: string) => string;
+}) {
+  return (
+    <section className="mb-6 space-y-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="rounded-lg bg-primary/15 p-1.5 text-primary">
+            <Sparkles className="h-4 w-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-foreground">
+              {tr("reports.ai.title")}
+            </h2>
+            <p className="text-[11px] text-muted-foreground">
+              {tr("reports.ai.subtitle")}
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onRun}
+          disabled={isPending || !hasData}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-sm disabled:opacity-60"
+        >
+          {isPending ? (
+            <>
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {tr("reports.ai.loading")}
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-3.5 w-3.5" />
+              {analysis ? tr("reports.ai.reanalyze") : tr("reports.ai.run")}
+            </>
+          )}
+        </button>
+      </div>
+
+      {!hasData && (
+        <p className="rounded-xl bg-card p-3 text-center text-xs text-muted-foreground shadow-sm">
+          {tr("reports.ai.empty")}
+        </p>
+      )}
+
+      {isError && (
+        <p className="rounded-xl bg-card p-3 text-center text-xs text-expense shadow-sm">
+          {tr("reports.ai.error")}
+        </p>
+      )}
+
+      {analysis && (
+        <>
+          {/* Latest analysis card */}
+          <div className="rounded-2xl border border-primary/30 bg-primary/10 p-4">
+            <div className="flex items-center gap-2 text-primary">
+              <CheckCircle2 className="h-4 w-4" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider">
+                {tr("reports.ai.latest")}
+              </span>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-foreground">
+              {analysis.summary}
+            </p>
+          </div>
+
+          {/* Stats */}
+          <div className="grid grid-cols-3 gap-2">
+            <StatCard
+              icon={<ArrowUpRight className="h-3 w-3" />}
+              label={tr("reports.ai.avgIncome")}
+              value={formatCurrency(analysis.stats.avgIncome)}
+            />
+            <StatCard
+              icon={<TrendingDown className="h-3 w-3" />}
+              label={tr("reports.ai.avgExpense")}
+              value={formatCurrency(analysis.stats.avgExpense)}
+            />
+            <StatCard
+              icon={<PiggyBank className="h-3 w-3" />}
+              label={tr("reports.ai.lastSavings")}
+              value={`${Math.round(analysis.stats.lastMonthSavingsPct)}%`}
+            />
+          </div>
+
+          {/* Alerts */}
+          {analysis.alerts.length > 0 && (
+            <div>
+              <div className="mb-2 flex items-center gap-1.5">
+                <ShieldAlert className="h-4 w-4 text-amber-500" />
+                <h3 className="text-sm font-semibold text-foreground">
+                  {tr("reports.ai.alerts")}
+                </h3>
+              </div>
+              <div className="space-y-2">
+                {analysis.alerts.map((a, i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-amber-500/20 bg-card p-3 shadow-sm"
+                  >
+                    <p className="text-sm font-semibold text-foreground">
+                      {a.title}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {a.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Suggestions */}
+          {analysis.suggestions.length > 0 && (
+            <div>
+              <div className="mb-2 flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-primary" />
+                <h3 className="text-sm font-semibold text-foreground">
+                  {tr("reports.ai.suggestions")}
+                </h3>
+              </div>
+              <div className="space-y-2">
+                {analysis.suggestions.map((s, i) => (
+                  <div key={i} className="rounded-xl bg-card p-3 shadow-sm">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold text-foreground">
+                        {s.title}
+                      </p>
+                      <PriorityBadge priority={s.priority} tr={tr} />
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {s.description}
+                    </p>
+                    {s.action && (
+                      <p className="mt-2 text-xs leading-relaxed text-foreground">
+                        <span className="font-semibold">
+                          {tr("reports.ai.action")}
+                        </span>{" "}
+                        {s.action}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function StatCard({
+  icon,
+  label,
+  value,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-xl bg-card p-2.5 shadow-sm">
+      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+        {icon}
+        <span className="truncate">{label}</span>
+      </div>
+      <p className="mt-1 text-sm font-bold text-foreground">{value}</p>
+    </div>
+  );
+}
+
+function PriorityBadge({
+  priority,
+  tr,
+}: {
+  priority: "high" | "medium" | "low";
+  tr: (k: string) => string;
+}) {
+  const styles =
+    priority === "high"
+      ? "border-expense/40 bg-expense/15 text-expense"
+      : priority === "medium"
+        ? "border-amber-500/40 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+        : "border-primary/40 bg-primary/15 text-primary";
+  return (
+    <span
+      className={`shrink-0 rounded-md border px-1.5 py-0.5 text-[10px] font-bold tracking-wide ${styles}`}
+    >
+      {tr(`reports.ai.priority.${priority}`)}
+    </span>
+  );
 }
 
 const CHART_COLORS = [

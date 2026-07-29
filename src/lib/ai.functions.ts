@@ -6,6 +6,22 @@ const inputSchema = z.object({
   language: z.enum(["es", "en"]).default("es"),
 });
 
+export type AiAnalysis = {
+  summary: string;
+  stats: {
+    avgIncome: number;
+    avgExpense: number;
+    lastMonthSavingsPct: number;
+  };
+  alerts: { title: string; description: string }[];
+  suggestions: {
+    title: string;
+    description: string;
+    action: string;
+    priority: "high" | "medium" | "low";
+  }[];
+};
+
 export const analyzeFinances = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input ?? {}))
@@ -49,8 +65,22 @@ export const analyzeFinances = createServerFn({ method: "POST" })
     const lang = data.language;
     const system =
       lang === "es"
-        ? "Eres un asesor financiero personal experto y cercano. Analiza los datos del usuario y responde SIEMPRE en español, en formato Markdown breve (máx ~250 palabras) con estas 3 secciones: **📊 Análisis**, **⚠️ Alertas** y **💡 Sugerencias**. Usa viñetas cortas, cifras concretas y tono claro y motivador. No inventes datos."
-        : "You are an expert, friendly personal finance advisor. Analyze the user's data and ALWAYS reply in English, in short Markdown (max ~250 words) with these 3 sections: **📊 Analysis**, **⚠️ Alerts** and **💡 Suggestions**. Use short bullets, concrete figures and a clear, encouraging tone. Do not invent data.";
+        ? `Eres un asesor financiero personal experto y cercano. Analiza los datos del usuario y responde SIEMPRE en español devolviendo ÚNICAMENTE un JSON válido con esta forma exacta:
+{
+  "summary": string (2-3 frases breves, tono claro y motivador),
+  "stats": { "avgIncome": number, "avgExpense": number, "lastMonthSavingsPct": number (0-100) },
+  "alerts": [ { "title": string, "description": string } ] (2-4 items),
+  "suggestions": [ { "title": string, "description": string, "action": string, "priority": "high" | "medium" | "low" } ] (3-5 items)
+}
+No incluyas texto fuera del JSON, ni bloques de código. Usa cifras concretas basadas en los datos. No inventes datos.`
+        : `You are an expert, friendly personal finance advisor. Analyze the user's data and ALWAYS reply in English by returning ONLY a valid JSON object with this exact shape:
+{
+  "summary": string (2-3 short sentences, clear and encouraging),
+  "stats": { "avgIncome": number, "avgExpense": number, "lastMonthSavingsPct": number (0-100) },
+  "alerts": [ { "title": string, "description": string } ] (2-4 items),
+  "suggestions": [ { "title": string, "description": string, "action": string, "priority": "high" | "medium" | "low" } ] (3-5 items)
+}
+Do not include any text outside the JSON or code fences. Use concrete figures grounded in the data. Do not invent data.`;
 
     const userContent =
       (lang === "es" ? "Datos del usuario (JSON):\n" : "User data (JSON):\n") +
@@ -76,6 +106,7 @@ export const analyzeFinances = createServerFn({ method: "POST" })
           { role: "system", content: system },
           { role: "user", content: userContent },
         ],
+        response_format: { type: "json_object" },
       }),
     });
 
@@ -90,5 +121,37 @@ export const analyzeFinances = createServerFn({ method: "POST" })
       choices?: { message?: { content?: string } }[];
     };
     const text = json.choices?.[0]?.message?.content ?? "";
-    return { text };
+    let analysis: AiAnalysis | null = null;
+    try {
+      const cleaned = text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
+      const parsed = JSON.parse(cleaned) as AiAnalysis;
+      analysis = {
+        summary: String(parsed.summary ?? ""),
+        stats: {
+          avgIncome: Number(parsed.stats?.avgIncome ?? 0),
+          avgExpense: Number(parsed.stats?.avgExpense ?? 0),
+          lastMonthSavingsPct: Number(parsed.stats?.lastMonthSavingsPct ?? 0),
+        },
+        alerts: Array.isArray(parsed.alerts)
+          ? parsed.alerts.slice(0, 6).map((a) => ({
+              title: String(a.title ?? ""),
+              description: String(a.description ?? ""),
+            }))
+          : [],
+        suggestions: Array.isArray(parsed.suggestions)
+          ? parsed.suggestions.slice(0, 8).map((s) => ({
+              title: String(s.title ?? ""),
+              description: String(s.description ?? ""),
+              action: String(s.action ?? ""),
+              priority:
+                s.priority === "high" || s.priority === "medium" || s.priority === "low"
+                  ? s.priority
+                  : "medium",
+            }))
+          : [],
+      };
+    } catch {
+      analysis = null;
+    }
+    return { analysis, raw: text };
   });
