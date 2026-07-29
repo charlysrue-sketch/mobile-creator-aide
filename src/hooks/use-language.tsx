@@ -143,6 +143,12 @@ const translations: Record<Language, Dict> = {
     "reports.balance": "Saldo",
     "reports.byCategory": "Gastos por categoría",
     "reports.noCategory": "Sin categoría",
+    "reports.ai.title": "Asistente IA",
+    "reports.ai.subtitle": "Análisis, alertas y sugerencias sobre tus finanzas",
+    "reports.ai.run": "Analizar con IA",
+    "reports.ai.loading": "Analizando tus movimientos...",
+    "reports.ai.error": "No se pudo generar el análisis. Intenta de nuevo.",
+    "reports.ai.empty": "Registra algunos movimientos para obtener un análisis.",
 
     // Language toggle
     "lang.label": "Idioma",
