@@ -1,6 +1,7 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, ArrowDownRight, FileBarChart } from "lucide-react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ArrowUpRight, ArrowDownRight, FileBarChart, Sparkles, Loader2 } from "lucide-react";
 import {
   Bar,
   BarChart,
@@ -13,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
+import { analyzeFinances } from "@/lib/ai.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
@@ -49,7 +51,8 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function ReportsPage() {
-  const { t: tr, formatMonth } = useLanguage();
+  const { t: tr, formatMonth, language } = useLanguage();
+  const [aiText, setAiText] = useState<string>("");
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
@@ -58,6 +61,11 @@ function ReportsPage() {
   const { data: categories } = useQuery({
     queryKey: ["categories"],
     queryFn: () => getCategories(),
+  });
+
+  const aiMutation = useMutation({
+    mutationFn: () => analyzeFinances({ data: { language } }),
+    onSuccess: (res) => setAiText(res.text),
   });
 
   const categoriesById = new Map<string, Category>(
@@ -82,6 +90,57 @@ function ReportsPage() {
       </header>
 
       <main className="mx-auto w-full max-w-md px-4 pt-6">
+        <section className="mb-4 overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/5 to-primary/10 shadow-sm">
+          <div className="flex items-start gap-3 px-4 py-4">
+            <div className="rounded-xl bg-primary/15 p-2 text-primary">
+              <Sparkles className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <h2 className="text-base font-semibold text-foreground">
+                {tr("reports.ai.title")}
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {tr("reports.ai.subtitle")}
+              </p>
+            </div>
+          </div>
+          <div className="px-4 pb-4">
+            <button
+              type="button"
+              onClick={() => aiMutation.mutate()}
+              disabled={aiMutation.isPending || (transactions?.length ?? 0) === 0}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-sm disabled:opacity-60"
+            >
+              {aiMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {tr("reports.ai.loading")}
+                </>
+              ) : (
+                <>
+                  <Sparkles className="h-4 w-4" />
+                  {tr("reports.ai.run")}
+                </>
+              )}
+            </button>
+            {(transactions?.length ?? 0) === 0 && (
+              <p className="mt-2 text-center text-xs text-muted-foreground">
+                {tr("reports.ai.empty")}
+              </p>
+            )}
+            {aiMutation.isError && (
+              <p className="mt-2 text-center text-xs text-expense">
+                {tr("reports.ai.error")}
+              </p>
+            )}
+            {aiText && (
+              <div className="mt-3 whitespace-pre-wrap rounded-xl bg-card p-3 text-sm leading-relaxed text-foreground shadow-inner">
+                {aiText}
+              </div>
+            )}
+          </div>
+        </section>
+
         {months.length === 0 ? (
           <div className="rounded-2xl bg-card p-8 text-center shadow-sm">
             <FileBarChart className="mx-auto h-10 w-10 text-muted-foreground" />
