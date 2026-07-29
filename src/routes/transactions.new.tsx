@@ -175,7 +175,7 @@ function NewTransactionPage() {
 
     try {
       const today = new Date().toISOString().split("T")[0];
-      if (hasIncome && incomeCategoryId) {
+      if (hasIncome && incomeCategoryId && currentIncome !== savedIncome) {
         await upsertDailyTransaction({
           data: {
             category_id: incomeCategoryId,
@@ -189,6 +189,8 @@ function NewTransactionPage() {
       for (const entry of expenseEntries) {
         const cat = expenseCategories.find((c) => c.name === entry.name);
         if (!cat) continue;
+        const prev = Number(savedExpenses[entry.name] ?? "") || 0;
+        if (entry.amount === prev) continue;
         await upsertDailyTransaction({
           data: {
             category_id: cat.id,
