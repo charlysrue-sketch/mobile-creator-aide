@@ -83,7 +83,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Finanzas Personales" },
       {
         name: "description",
-        content: "Lleva el control de tus ingresos, gastos y presupuestos mensuales.",
+        content: "Track income and expenses by category, set monthly budgets, and see your balance anytime.",
       },
       { name: "author", content: "Lovable" },
       { name: "theme-color", content: "#10b981" },
@@ -92,11 +92,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Finanzas Personales" },
       {
         property: "og:description",
-        content: "Lleva el control de tus ingresos, gastos y presupuestos mensuales.",
+        content: "Track income and expenses by category, set monthly budgets, and see your balance anytime.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Finanzas Personales" },
+      { name: "twitter:description", content: "Track income and expenses by category, set monthly budgets, and see your balance anytime." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/f1da0316-e44a-42d3-96bd-dd4a96cb424b" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/f1da0316-e44a-42d3-96bd-dd4a96cb424b" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
