@@ -147,6 +147,7 @@ function NewTransactionPage() {
     setFrequency,
     savedIncome,
     savedExpenses,
+    currentMonth,
     markSaved,
   } = useTransactionDraft();
   const [saving, setSaving] = useState(false);
@@ -229,6 +230,7 @@ function NewTransactionPage() {
           income_amount: currentIncome,
           frequency,
           expenses,
+          year_month: currentMonth,
           saved_income_amount: newSavedIncome,
           saved_expenses: newSavedExpenses,
         },
