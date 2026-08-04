@@ -31,6 +31,7 @@ const EXPENSE_ITEMS = [
 ] as const;
 
 function useTransactionDraft() {
+  const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const [incomeAmount, setIncomeAmount] = useState("");
   const [expenses, setExpensesState] = useState<Record<string, string>>({});
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
@@ -46,6 +47,17 @@ function useTransactionDraft() {
       try {
         const row = await getDraft();
         if (cancelled || !row) {
+          setLoaded(true);
+          return;
+        }
+        const rowMonth = (row as { year_month?: string }).year_month;
+        if (rowMonth && rowMonth !== currentMonth) {
+          // Nuevo mes: empezar en blanco (los movimientos del mes anterior siguen en el historial)
+          setIncomeAmount("");
+          setExpensesState({});
+          setFrequency((row.frequency ?? "monthly") as IncomeFrequency);
+          setSavedIncome(0);
+          setSavedExpenses({});
           setLoaded(true);
           return;
         }
@@ -68,7 +80,8 @@ function useTransactionDraft() {
     return () => {
       cancelled = true;
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentMonth]);
 
   // Debounced save to DB whenever state changes (after initial load)
   useEffect(() => {
@@ -80,6 +93,7 @@ function useTransactionDraft() {
           income_amount: Number(incomeAmount) || 0,
           frequency,
           expenses,
+          year_month: currentMonth,
         },
       }).catch(() => {
         // ignore transient save errors
@@ -88,7 +102,7 @@ function useTransactionDraft() {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [incomeAmount, expenses, frequency, loaded]);
+  }, [incomeAmount, expenses, frequency, loaded, currentMonth]);
 
   const setExpenses = useCallback(
     (
@@ -112,6 +126,7 @@ function useTransactionDraft() {
     setFrequency,
     savedIncome,
     savedExpenses,
+    currentMonth,
     markSaved: (income: number, exp: Record<string, string>) => {
       setSavedIncome(income);
       setSavedExpenses(exp);
