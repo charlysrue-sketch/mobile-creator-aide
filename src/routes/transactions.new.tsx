@@ -45,19 +45,8 @@ function useTransactionDraft() {
     let cancelled = false;
     (async () => {
       try {
-        const row = await getDraft();
+        const row = await getDraft({ data: { yearMonth: currentMonth } });
         if (cancelled || !row) {
-          setLoaded(true);
-          return;
-        }
-        const rowMonth = (row as { year_month?: string }).year_month;
-        if (rowMonth && rowMonth !== currentMonth) {
-          // Nuevo mes: empezar en blanco (los movimientos del mes anterior siguen en el historial)
-          setIncomeAmount("");
-          setExpensesState({});
-          setFrequency((row.frequency ?? "monthly") as IncomeFrequency);
-          setSavedIncome(0);
-          setSavedExpenses({});
           setLoaded(true);
           return;
         }
