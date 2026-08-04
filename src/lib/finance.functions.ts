@@ -243,11 +243,15 @@ const draftSchema = z.object({
 
 export const getDraft = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input: { yearMonth: string }) =>
+    z.object({ yearMonth: yearMonthSchema }).parse(input),
+  )
+  .handler(async ({ data: input, context }) => {
     const { data, error } = await context.supabase
       .from("transaction_drafts")
       .select("*")
       .eq("user_id", context.userId)
+      .eq("year_month", input.yearMonth)
       .maybeSingle();
     if (error) throw error;
     return data;
@@ -269,7 +273,7 @@ export const saveDraft = createServerFn({ method: "POST" })
           : {}),
         ...(data.saved_expenses !== undefined ? { saved_expenses: data.saved_expenses } : {}),
       },
-      { onConflict: "user_id" },
+      { onConflict: "user_id,year_month" },
     );
     if (error) throw error;
     return { ok: true };
