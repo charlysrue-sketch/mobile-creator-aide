@@ -238,6 +238,7 @@ const draftSchema = z.object({
   expenses: z.record(z.string(), z.string()),
   saved_income_amount: z.number().nonnegative().optional(),
   saved_expenses: z.record(z.string(), z.string()).optional(),
+  year_month: yearMonthSchema.optional(),
 });
 
 export const getDraft = createServerFn({ method: "GET" })
@@ -262,6 +263,7 @@ export const saveDraft = createServerFn({ method: "POST" })
         income_amount: data.income_amount,
         frequency: data.frequency,
         expenses: data.expenses,
+        year_month: data.year_month ?? currentYearMonth(),
         ...(data.saved_income_amount !== undefined
           ? { saved_income_amount: data.saved_income_amount }
           : {}),

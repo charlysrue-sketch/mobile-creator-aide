@@ -152,6 +152,7 @@ export type Database = {
           saved_income_amount: number
           updated_at: string
           user_id: string
+          year_month: string
         }
         Insert: {
           created_at?: string
@@ -162,6 +163,7 @@ export type Database = {
           saved_income_amount?: number
           updated_at?: string
           user_id: string
+          year_month?: string
         }
         Update: {
           created_at?: string
@@ -172,6 +174,7 @@ export type Database = {
           saved_income_amount?: number
           updated_at?: string
           user_id?: string
+          year_month?: string
         }
         Relationships: []
       }
