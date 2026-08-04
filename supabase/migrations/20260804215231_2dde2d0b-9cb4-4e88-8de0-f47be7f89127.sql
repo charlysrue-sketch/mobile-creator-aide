@@ -1,0 +1,1 @@
+ALTER TABLE public.transaction_drafts ADD COLUMN IF NOT EXISTS year_month text NOT NULL DEFAULT to_char(now(), 'YYYY-MM');
