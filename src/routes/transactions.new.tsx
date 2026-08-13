@@ -17,22 +17,29 @@ const FREQUENCIES: { value: IncomeFrequency; labelKey: string; multiplier: numbe
   { value: "monthly", labelKey: "tx.monthly", multiplier: 1 },
 ];
 
-const EXPENSE_GROUPS = [
-  {
-    key: "group.essentials",
-    items: ["Vivienda", "Servicios", "Alimentación", "Transporte", "Salud"],
-  },
-  {
-    key: "group.lifestyle",
-    items: ["Restaurantes", "Ocio", "Compras", "Viajes"],
-  },
-  {
-    key: "group.financial",
-    items: ["Ahorros", "Inversiones gasto", "Deudas", "Seguros"],
-  },
-] as const;
+const GROUP_ORDER = ["group.essentials", "group.lifestyle", "group.financial"];
 
-const EXPENSE_ITEMS: readonly string[] = EXPENSE_GROUPS.flatMap((g) => g.items);
+type ExpenseCategory = { id: string; name: string; group_key: string | null; sort_order: number };
+
+function buildExpenseGroups(cats: ExpenseCategory[]) {
+  const grouped = new Map<string, ExpenseCategory[]>();
+  for (const cat of cats) {
+    if (!cat.group_key) continue;
+    const list = grouped.get(cat.group_key) ?? [];
+    list.push(cat);
+    grouped.set(cat.group_key, list);
+  }
+  const keys = [
+    ...GROUP_ORDER.filter((k) => grouped.has(k)),
+    ...[...grouped.keys()].filter((k) => !GROUP_ORDER.includes(k)),
+  ];
+  return keys.map((key) => ({
+    key,
+    items: (grouped.get(key) ?? [])
+      .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
+      .map((c) => c.name),
+  }));
+}
 
 function useTransactionDraft() {
   const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
@@ -147,7 +154,19 @@ function NewTransactionPage() {
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  const selectedItems = EXPENSE_ITEMS.filter((name) => expenses[name] !== undefined);
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(),
+  });
+
+  const incomeCategories = (categories ?? []).filter((c) => c.type === "income");
+  const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
+  const incomeCategoryId = incomeCategories[0]?.id ?? "";
+
+  const expenseGroups = buildExpenseGroups(expenseCategories as ExpenseCategory[]);
+  const expenseItems: string[] = expenseGroups.flatMap((g) => g.items);
+
+  const selectedItems = expenseItems.filter((name) => expenses[name] !== undefined);
 
   function toggleItem(name: string) {
     setExpenses((prev) => {
@@ -158,20 +177,11 @@ function NewTransactionPage() {
     });
   }
 
-  const { data: categories } = useQuery({
-    queryKey: ["categories"],
-    queryFn: () => getCategories(),
-  });
-
-  const incomeCategories = (categories ?? []).filter((c) => c.type === "income");
-  const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
-  const incomeCategoryId = incomeCategories[0]?.id ?? "";
-
   const currentIncome = Number(incomeAmount) || 0;
   const hasIncome = currentIncome > 0;
   const showIncomeSuggestion = currentIncome > 0;
 
-  const expenseEntries = EXPENSE_ITEMS.map((name) => {
+  const expenseEntries = expenseItems.map((name) => {
     const current = Number(expenses[name] ?? "") || 0;
     return { name, amount: current };
   }).filter((e) => e.amount > 0);
@@ -224,7 +234,7 @@ function NewTransactionPage() {
       }
       // Persist snapshot of what has now been saved, so we don't duplicate on next submit.
       const newSavedExpenses: Record<string, string> = { ...savedExpenses };
-      for (const name of EXPENSE_ITEMS) {
+      for (const name of expenseItems) {
         const current = Number(expenses[name] ?? "") || 0;
         if (current > 0) newSavedExpenses[name] = String(current);
       }
@@ -365,7 +375,7 @@ function NewTransactionPage() {
               <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl sm:rounded-3xl">
                 <h3 className="text-base font-semibold text-foreground">{t("tx.pickTitle")}</h3>
                 <div className="mt-4 space-y-5">
-                  {EXPENSE_GROUPS.map((group) => (
+                  {expenseGroups.map((group) => (
                     <div key={group.key}>
                       <p className="text-sm font-bold text-foreground">{t(group.key)}</p>
                       <div className="mt-2 space-y-1">

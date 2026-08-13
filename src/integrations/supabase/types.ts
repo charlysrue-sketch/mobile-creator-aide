@@ -18,25 +18,31 @@ export type Database = {
         Row: {
           color: string
           created_at: string
+          group_key: string | null
           icon: string
           id: string
           name: string
+          sort_order: number
           type: string
         }
         Insert: {
           color?: string
           created_at?: string
+          group_key?: string | null
           icon?: string
           id?: string
           name: string
+          sort_order?: number
           type: string
         }
         Update: {
           color?: string
           created_at?: string
+          group_key?: string | null
           icon?: string
           id?: string
           name?: string
+          sort_order?: number
           type?: string
         }
         Relationships: []
