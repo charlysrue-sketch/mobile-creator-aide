@@ -234,7 +234,7 @@ function NewTransactionPage() {
       }
       // Persist snapshot of what has now been saved, so we don't duplicate on next submit.
       const newSavedExpenses: Record<string, string> = { ...savedExpenses };
-      for (const name of EXPENSE_ITEMS) {
+      for (const name of expenseItems) {
         const current = Number(expenses[name] ?? "") || 0;
         if (current > 0) newSavedExpenses[name] = String(current);
       }
@@ -375,7 +375,7 @@ function NewTransactionPage() {
               <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl sm:rounded-3xl">
                 <h3 className="text-base font-semibold text-foreground">{t("tx.pickTitle")}</h3>
                 <div className="mt-4 space-y-5">
-                  {EXPENSE_GROUPS.map((group) => (
+                  {expenseGroups.map((group) => (
                     <div key={group.key}>
                       <p className="text-sm font-bold text-foreground">{t(group.key)}</p>
                       <div className="mt-2 space-y-1">
