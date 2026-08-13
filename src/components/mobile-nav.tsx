@@ -1,11 +1,12 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, List, FileBarChart } from "lucide-react";
+import { Home, List, FileBarChart, Crown } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
 const items = [
   { to: "/dashboard", key: "nav.home", icon: Home },
   { to: "/transactions", key: "nav.transactions", icon: List },
   { to: "/reports", key: "nav.reports", icon: FileBarChart },
+  { to: "/subscription", key: "nav.premium", icon: Crown },
 ];
 
 export function MobileNav() {
