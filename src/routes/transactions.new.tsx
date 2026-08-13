@@ -154,7 +154,19 @@ function NewTransactionPage() {
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  const selectedItems = EXPENSE_ITEMS.filter((name) => expenses[name] !== undefined);
+  const { data: categories } = useQuery({
+    queryKey: ["categories"],
+    queryFn: () => getCategories(),
+  });
+
+  const incomeCategories = (categories ?? []).filter((c) => c.type === "income");
+  const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
+  const incomeCategoryId = incomeCategories[0]?.id ?? "";
+
+  const expenseGroups = buildExpenseGroups(expenseCategories as ExpenseCategory[]);
+  const expenseItems: string[] = expenseGroups.flatMap((g) => g.items);
+
+  const selectedItems = expenseItems.filter((name) => expenses[name] !== undefined);
 
   function toggleItem(name: string) {
     setExpenses((prev) => {
@@ -165,20 +177,11 @@ function NewTransactionPage() {
     });
   }
 
-  const { data: categories } = useQuery({
-    queryKey: ["categories"],
-    queryFn: () => getCategories(),
-  });
-
-  const incomeCategories = (categories ?? []).filter((c) => c.type === "income");
-  const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
-  const incomeCategoryId = incomeCategories[0]?.id ?? "";
-
   const currentIncome = Number(incomeAmount) || 0;
   const hasIncome = currentIncome > 0;
   const showIncomeSuggestion = currentIncome > 0;
 
-  const expenseEntries = EXPENSE_ITEMS.map((name) => {
+  const expenseEntries = expenseItems.map((name) => {
     const current = Number(expenses[name] ?? "") || 0;
     return { name, amount: current };
   }).filter((e) => e.amount > 0);
