@@ -78,6 +78,7 @@ function DashboardPage() {
     0,
   );
   const balance = income - expense;
+  const healthPct = income > 0 ? Math.max(0, Math.min(100, Math.round((balance / income) * 100))) : 0;
 
   const recentTransactions = (transactions ?? []).slice(0, 5);
 
@@ -98,9 +99,30 @@ function DashboardPage() {
               <LogOut className="h-5 w-5" />
             </button>
           </div>
-          <div className="mt-4">
-            <p className="text-sm opacity-90">{t("dashboard.balance")}</p>
-            <p className="text-4xl font-bold tracking-tight">{formatCurrency(balance)}</p>
+          <div className="mt-4 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm opacity-90">{t("dashboard.balance")}</p>
+              <p className="text-4xl font-bold tracking-tight">{formatCurrency(balance)}</p>
+            </div>
+            <div className="w-36 shrink-0">
+              <p className="text-sm font-semibold opacity-90">{t("dashboard.health")}</p>
+              <div className="mt-2 flex items-center gap-2 rounded-xl bg-white/15 p-2 backdrop-blur-sm">
+                <div
+                  className="h-4 flex-1 overflow-hidden rounded-md bg-white/25"
+                  role="progressbar"
+                  aria-valuenow={healthPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={t("dashboard.health")}
+                >
+                  <div
+                    className="h-full rounded-md bg-primary-foreground transition-all"
+                    style={{ width: `${healthPct}%` }}
+                  />
+                </div>
+                <span className="text-sm font-semibold tabular-nums">{healthPct}%</span>
+              </div>
+            </div>
           </div>
           <div className="mt-4 flex gap-3">
             <div className="flex-1 rounded-2xl bg-white/15 px-4 py-3 backdrop-blur-sm">
