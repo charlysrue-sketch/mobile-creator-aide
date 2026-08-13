@@ -145,6 +145,18 @@ function NewTransactionPage() {
   } = useTransactionDraft();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  const selectedItems = EXPENSE_ITEMS.filter((name) => expenses[name] !== undefined);
+
+  function toggleItem(name: string) {
+    setExpenses((prev) => {
+      const next = { ...prev };
+      if (next[name] !== undefined) delete next[name];
+      else next[name] = "";
+      return next;
+    });
+  }
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
@@ -313,10 +325,22 @@ function NewTransactionPage() {
           </section>
 
           <section className="mt-4 rounded-2xl bg-card p-4 shadow-sm">
-            <h2 className="text-base font-semibold text-foreground">{t("tx.expense")}</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="text-base font-semibold text-foreground">{t("tx.expense")}</h2>
+              <button
+                type="button"
+                onClick={() => setPickerOpen(true)}
+                className="rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground"
+              >
+                {t("tx.pickExpenses")}
+              </button>
+            </div>
 
             <div className="mt-3 space-y-3">
-              {EXPENSE_ITEMS.map((item) => (
+              {selectedItems.length === 0 && (
+                <p className="text-sm text-muted-foreground">{t("tx.noExpensesPicked")}</p>
+              )}
+              {selectedItems.map((item) => (
                 <label key={item} className="block">
                   <span className="text-sm font-medium text-foreground">{t(`expense.${item}`)}</span>
                   <div className="relative mt-1">
@@ -335,6 +359,54 @@ function NewTransactionPage() {
               ))}
             </div>
           </section>
+
+          {pickerOpen && (
+            <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
+              <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl sm:rounded-3xl">
+                <h3 className="text-base font-semibold text-foreground">{t("tx.pickTitle")}</h3>
+                <div className="mt-4 space-y-5">
+                  {EXPENSE_GROUPS.map((group) => (
+                    <div key={group.key}>
+                      <p className="text-sm font-bold text-foreground">{t(group.key)}</p>
+                      <div className="mt-2 space-y-1">
+                        {group.items.map((item) => {
+                          const active = expenses[item] !== undefined;
+                          return (
+                            <button
+                              key={item}
+                              type="button"
+                              onClick={() => toggleItem(item)}
+                              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm transition-colors ${
+                                active
+                                  ? "bg-primary/10 font-medium text-primary"
+                                  : "text-muted-foreground hover:bg-muted"
+                              }`}
+                            >
+                              {t(`expense.${item}`)}
+                              <span
+                                className={`grid h-5 w-5 place-items-center rounded-md border ${
+                                  active ? "border-primary bg-primary text-primary-foreground" : "border-input"
+                                }`}
+                              >
+                                {active ? "✓" : ""}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setPickerOpen(false)}
+                  className="mt-5 w-full rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
+                >
+                  {t("tx.pickDone")}
+                </button>
+              </div>
+            </div>
+          )}
 
           {(hasIncome || hasExpense) && (
             (() => {
