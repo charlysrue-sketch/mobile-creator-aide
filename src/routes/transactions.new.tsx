@@ -17,22 +17,29 @@ const FREQUENCIES: { value: IncomeFrequency; labelKey: string; multiplier: numbe
   { value: "monthly", labelKey: "tx.monthly", multiplier: 1 },
 ];
 
-const EXPENSE_GROUPS = [
-  {
-    key: "group.essentials",
-    items: ["Vivienda", "Servicios", "Alimentación", "Transporte", "Salud"],
-  },
-  {
-    key: "group.lifestyle",
-    items: ["Restaurantes", "Ocio", "Compras", "Viajes"],
-  },
-  {
-    key: "group.financial",
-    items: ["Ahorros", "Inversiones gasto", "Deudas", "Seguros"],
-  },
-] as const;
+const GROUP_ORDER = ["group.essentials", "group.lifestyle", "group.financial"];
 
-const EXPENSE_ITEMS: readonly string[] = EXPENSE_GROUPS.flatMap((g) => g.items);
+type ExpenseCategory = { id: string; name: string; group_key: string | null; sort_order: number };
+
+function buildExpenseGroups(cats: ExpenseCategory[]) {
+  const grouped = new Map<string, ExpenseCategory[]>();
+  for (const cat of cats) {
+    if (!cat.group_key) continue;
+    const list = grouped.get(cat.group_key) ?? [];
+    list.push(cat);
+    grouped.set(cat.group_key, list);
+  }
+  const keys = [
+    ...GROUP_ORDER.filter((k) => grouped.has(k)),
+    ...[...grouped.keys()].filter((k) => !GROUP_ORDER.includes(k)),
+  ];
+  return keys.map((key) => ({
+    key,
+    items: (grouped.get(key) ?? [])
+      .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name))
+      .map((c) => c.name),
+  }));
+}
 
 function useTransactionDraft() {
   const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
