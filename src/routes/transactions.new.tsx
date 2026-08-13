@@ -17,18 +17,22 @@ const FREQUENCIES: { value: IncomeFrequency; labelKey: string; multiplier: numbe
   { value: "monthly", labelKey: "tx.monthly", multiplier: 1 },
 ];
 
-const EXPENSE_ITEMS = [
-  "Renta",
-  "Electricidad",
-  "Gas",
-  "Teléfono",
-  "Internet",
-  "Seguro salud",
-  "Seguro carro",
-  "Cuota carro",
-  "Escuela",
-  "Otros",
+const EXPENSE_GROUPS = [
+  {
+    key: "group.essentials",
+    items: ["Vivienda", "Servicios", "Alimentación", "Transporte", "Salud"],
+  },
+  {
+    key: "group.lifestyle",
+    items: ["Restaurantes", "Ocio", "Compras", "Viajes"],
+  },
+  {
+    key: "group.financial",
+    items: ["Ahorros", "Inversiones gasto", "Deudas", "Seguros"],
+  },
 ] as const;
+
+const EXPENSE_ITEMS: readonly string[] = EXPENSE_GROUPS.flatMap((g) => g.items);
 
 function useTransactionDraft() {
   const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
