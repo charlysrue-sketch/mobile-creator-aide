@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet, LogOut } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownRight, Wallet, LogOut, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
@@ -8,6 +8,8 @@ import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
+import { getExpenseIcon } from "@/lib/expense-icons";
+import type { LucideIcon } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
@@ -33,6 +35,10 @@ function DashboardPage() {
     const translated = t(`expense.${key}`);
     return translated === `expense.${key}` ? key : translated;
   };
+  function getTransactionIcon(type: string, description: string | null, categoryName?: string): LucideIcon {
+    if (type === "income") return TrendingUp;
+    return getExpenseIcon(categoryName || description || "");
+  }
   const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -162,7 +168,11 @@ function DashboardPage() {
               >
                 <div className="flex items-center gap-3">
                   <div className="grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">
-                    <Receipt className="h-5 w-5" />
+                    {(() => {
+                      const categoryName = categories?.find((c: Category) => c.id === t.category_id)?.name;
+                      const Icon = getTransactionIcon(t.type, t.description, categoryName);
+                      return <Icon className="h-5 w-5" />;
+                    })()}
                   </div>
                   <div>
                     <p className="font-medium text-foreground">
