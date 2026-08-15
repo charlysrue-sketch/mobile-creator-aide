@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet, LogOut } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownRight, Receipt, Wallet, LogOut, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
@@ -8,6 +8,8 @@ import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
+import { getExpenseIcon } from "@/lib/expense-icons";
+import type { LucideIcon } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
   ssr: false,
