@@ -39,6 +39,7 @@ function DashboardPage() {
     if (type === "income") return TrendingUp;
     return getExpenseIcon(categoryName || description || "");
   }
+  const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
     enabled: !!user?.id,
