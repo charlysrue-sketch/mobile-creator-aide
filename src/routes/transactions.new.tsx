@@ -5,6 +5,7 @@ import { ArrowLeft, DollarSign } from "lucide-react";
 import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
 import { useLanguage } from "@/hooks/use-language";
+import { getExpenseIcon } from "@/lib/expense-icons";
 
 export const Route = createFileRoute("/transactions/new")({
   component: NewTransactionPage,
@@ -350,9 +351,16 @@ function NewTransactionPage() {
               {selectedItems.length === 0 && (
                 <p className="text-sm text-muted-foreground">{t("tx.noExpensesPicked")}</p>
               )}
-              {selectedItems.map((item) => (
+              {selectedItems.map((item) => {
+                const Icon = getExpenseIcon(item);
+                return (
                 <label key={item} className="block">
-                  <span className="text-sm font-medium text-foreground">{t(`expense.${item}`)}</span>
+                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+                    <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
+                      <Icon className="h-3.5 w-3.5" />
+                    </span>
+                    {t(`expense.${item}`)}
+                  </span>
                   <div className="relative mt-1">
                     <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                     <input
@@ -366,7 +374,8 @@ function NewTransactionPage() {
                     />
                   </div>
                 </label>
-              ))}
+                );
+              })}
             </div>
           </section>
 
@@ -381,6 +390,7 @@ function NewTransactionPage() {
                       <div className="mt-2 space-y-1">
                         {group.items.map((item) => {
                           const active = expenses[item] !== undefined;
+                          const Icon = getExpenseIcon(item);
                           return (
                             <button
                               key={item}
@@ -392,7 +402,10 @@ function NewTransactionPage() {
                                   : "text-muted-foreground hover:bg-muted"
                               }`}
                             >
-                              {t(`expense.${item}`)}
+                              <span className="flex items-center gap-2">
+                                <Icon className="h-4 w-4" />
+                                {t(`expense.${item}`)}
+                              </span>
                               <span
                                 className={`grid h-5 w-5 place-items-center rounded-md border ${
                                   active ? "border-primary bg-primary text-primary-foreground" : "border-input"
