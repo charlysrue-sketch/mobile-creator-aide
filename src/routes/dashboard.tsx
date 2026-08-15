@@ -168,7 +168,11 @@ function DashboardPage() {
               >
                 <div className="flex items-center gap-3">
                   <div className="grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">
-                    <Receipt className="h-5 w-5" />
+                    {(() => {
+                      const categoryName = categories?.find((c: Category) => c.id === t.category_id)?.name;
+                      const Icon = getTransactionIcon(t.type, t.description, categoryName);
+                      return <Icon className="h-5 w-5" />;
+                    })()}
                   </div>
                   <div>
                     <p className="font-medium text-foreground">
