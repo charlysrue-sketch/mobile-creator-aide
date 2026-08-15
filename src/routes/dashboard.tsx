@@ -35,7 +35,10 @@ function DashboardPage() {
     const translated = t(`expense.${key}`);
     return translated === `expense.${key}` ? key : translated;
   };
-  const yearMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
+  function getTransactionIcon(type: string, description: string | null, categoryName?: string): LucideIcon {
+    if (type === "income") return TrendingUp;
+    return getExpenseIcon(categoryName || description || "");
+  }
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
     enabled: !!user?.id,
