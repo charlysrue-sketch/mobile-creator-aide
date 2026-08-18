@@ -133,7 +133,7 @@ export function MonthlySpendingLevel({
         </Link>
       </div>
 
-      <div className="mt-3 flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+      <div className="mt-3 flex gap-3 overflow-x-auto pb-2">
         {items.map((item) => {
           const styles = healthClasses(item.health);
           return (
