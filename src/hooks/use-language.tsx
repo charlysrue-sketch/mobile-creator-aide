@@ -80,8 +80,14 @@ const translations: Record<Language, Dict> = {
     "dashboard.addFirst": "Agregar el primero",
     "dashboard.movement": "Movimiento",
     "dashboard.addNew": "Agregar nuevo movimiento",
+    "dashboard.spendingTitle": "Nivel de gasto mensual",
+    "dashboard.spendingMore": "Más detalles",
+    "dashboard.spendingNormal": "NORMAL",
+    "dashboard.spendingModerate": "MODERADO",
+    "dashboard.spendingOverLimit": "SOBRE LÍMITE",
 
     // Nav
+
     "nav.home": "Inicio",
     "nav.transactions": "Movimientos",
     "nav.reports": "Reportes",

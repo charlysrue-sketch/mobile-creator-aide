@@ -48,9 +48,13 @@
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
+  --color-health-normal: var(--health-normal);
+  --color-health-moderate: var(--health-moderate);
+  --color-health-over-limit: var(--health-over-limit);
   --color-surface: var(--surface);
   --color-surface-foreground: var(--surface-foreground);
   --color-elevated: var(--elevated);
+
 }
 
 :root {
@@ -91,9 +95,13 @@
   --success-foreground: oklch(1 0 0);
   --warning: oklch(0.7 0.15 75);
   --warning-foreground: oklch(0.25 0.05 75);
+  --health-normal: var(--income);
+  --health-moderate: var(--warning);
+  --health-over-limit: var(--expense);
   --surface: oklch(1 0 0);
   --surface-foreground: oklch(0.2 0.04 260);
   --elevated: oklch(0.97 0.01 100);
+
 }
 
 @layer base {
