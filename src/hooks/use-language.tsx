@@ -273,8 +273,14 @@ const translations: Record<Language, Dict> = {
     "dashboard.addFirst": "Add the first one",
     "dashboard.movement": "Transaction",
     "dashboard.addNew": "Add new transaction",
+    "dashboard.spendingTitle": "Monthly spending level",
+    "dashboard.spendingMore": "More details",
+    "dashboard.spendingNormal": "NORMAL",
+    "dashboard.spendingModerate": "MODERATE",
+    "dashboard.spendingOverLimit": "OVER LIMIT",
 
     "nav.home": "Home",
+
     "nav.transactions": "Activity",
     "nav.reports": "Reports",
     "sub.back": "Back",
