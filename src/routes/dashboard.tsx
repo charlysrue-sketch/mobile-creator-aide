@@ -30,7 +30,7 @@ function DashboardPage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const translateLabel = (description: string | null, categoryName?: string) => {
-    if (description === "Ingreso") return t("tx.income");
+    if (description === "Ingreso" || description === "Income") return t("tx.income");
     const key = description || categoryName;
     if (!key) return "—";
     const translated = t(`expense.${key}`);
