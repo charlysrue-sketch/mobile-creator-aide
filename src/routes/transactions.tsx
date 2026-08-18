@@ -14,7 +14,7 @@ export const Route = createFileRoute("/transactions")({
 function TransactionsLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      <header className="safe-top bg-primary px-6 pb-6 pt-6 text-primary-foreground">
+      <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
           <h1 className="text-2xl font-bold">Movimientos</h1>
           <p className="text-sm opacity-90">Gestiona tus ingresos y gastos</p>

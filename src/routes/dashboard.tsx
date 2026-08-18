@@ -92,8 +92,8 @@ function DashboardPage() {
   const recentTransactions = currentTransactions.slice(0, 5);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background pb-24">
-      <header className="safe-top bg-primary px-6 pb-8 pt-6 text-primary-foreground">
+    <div className="flex min-h-screen flex-col page-fade pb-24">
+      <header className="safe-top header-gradient px-6 pb-14 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
           <div className="flex items-start justify-between">
             <div>
