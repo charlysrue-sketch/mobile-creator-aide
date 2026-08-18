@@ -92,7 +92,7 @@ function ReportsPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
-      <header className="safe-top bg-primary px-6 pb-6 pt-6 text-primary-foreground">
+      <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
           <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
           <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>

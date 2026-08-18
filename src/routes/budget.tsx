@@ -71,7 +71,7 @@ function SnapshotPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-32">
-      <header className="safe-top bg-primary px-6 pb-6 pt-6 text-primary-foreground">
+      <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
         <div className="mx-auto max-w-md">
           <h1 className="text-2xl font-bold">Finanzas del mes</h1>
           <p className="text-sm opacity-90">Ingresos, ahorros, inversiones y deudas</p>
