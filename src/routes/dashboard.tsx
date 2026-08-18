@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
+import { MonthlySpendingLevel } from "@/components/monthly-spending-level";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
@@ -29,7 +30,7 @@ function DashboardPage() {
   const navigate = useNavigate();
   const { t } = useLanguage();
   const translateLabel = (description: string | null, categoryName?: string) => {
-    if (description === "Ingreso") return t("tx.income");
+    if (description === "Ingreso" || description === "Income") return t("tx.income");
     const key = description || categoryName;
     if (!key) return "—";
     const translated = t(`expense.${key}`);
@@ -66,8 +67,8 @@ function DashboardPage() {
   }
 
   const { data: transactions } = useQuery({
-    queryKey: ["transactions", yearMonth],
-    queryFn: () => getTransactions({ data: { yearMonth } }),
+    queryKey: ["transactions"],
+    queryFn: () => getTransactions({ data: {} }),
   });
 
   const { data: categories } = useQuery({
@@ -75,18 +76,20 @@ function DashboardPage() {
     queryFn: () => getCategories(),
   });
 
-  const income = (transactions ?? []).reduce(
+  const currentTransactions = (transactions ?? []).filter((t) => t.date.startsWith(yearMonth));
+
+  const income = currentTransactions.reduce(
     (sum: number, t: Transaction) => (t.type === "income" ? sum + t.amount : sum),
     0,
   );
-  const expense = (transactions ?? []).reduce(
+  const expense = currentTransactions.reduce(
     (sum: number, t: Transaction) => (t.type === "expense" ? sum + t.amount : sum),
     0,
   );
   const balance = income - expense;
   const healthPct = income > 0 ? Math.max(0, Math.min(100, Math.round((balance / income) * 100))) : 0;
 
-  const recentTransactions = (transactions ?? []).slice(0, 5);
+  const recentTransactions = currentTransactions.slice(0, 5);
 
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
@@ -149,50 +152,58 @@ function DashboardPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-md px-4 pt-6">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-foreground">{t("dashboard.recent")}</h2>
-          <Link to="/transactions" className="text-sm font-medium text-primary">
-            {t("dashboard.seeAll")}
-          </Link>
-        </div>
+      <main className="mx-auto w-full max-w-md">
+        <MonthlySpendingLevel
+          transactions={transactions ?? []}
+          categories={categories ?? []}
+          income={income}
+        />
 
-        <div className="mt-3 space-y-3">
-          {recentTransactions.length === 0 ? (
-            <EmptyState />
-          ) : (
-            recentTransactions.map((t) => (
-              <div
-                key={t.id}
-                className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">
-                    {(() => {
-                      const categoryName = categories?.find((c: Category) => c.id === t.category_id)?.name;
-                      const Icon = getTransactionIcon(t.type, t.description, categoryName);
-                      return <Icon className="h-5 w-5" />;
-                    })()}
-                  </div>
-                  <div>
-                    <p className="font-medium text-foreground">
-                      {translateLabel(
-                        t.description,
-                        categories?.find((c: Category) => c.id === t.category_id)?.name,
-                      )}
-                    </p>
-                    <p className="text-xs text-muted-foreground">{t.date}</p>
-                  </div>
-                </div>
-                <p
-                  className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}
+        <div className="px-4 pt-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-semibold text-foreground">{t("dashboard.recent")}</h2>
+            <Link to="/transactions" className="text-sm font-medium text-primary">
+              {t("dashboard.seeAll")}
+            </Link>
+          </div>
+
+          <div className="mt-3 space-y-3">
+            {recentTransactions.length === 0 ? (
+              <EmptyState />
+            ) : (
+              recentTransactions.map((t) => (
+                <div
+                  key={t.id}
+                  className="flex items-center justify-between rounded-2xl bg-card p-4 shadow-sm"
                 >
-                  {t.type === "income" ? "+" : "-"}
-                  {formatCurrency(t.amount)}
-                </p>
-              </div>
-            ))
-          )}
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-10 w-10 place-items-center rounded-full bg-muted text-muted-foreground">
+                      {(() => {
+                        const categoryName = categories?.find((c: Category) => c.id === t.category_id)?.name;
+                        const Icon = getTransactionIcon(t.type, t.description, categoryName);
+                        return <Icon className="h-5 w-5" />;
+                      })()}
+                    </div>
+                    <div>
+                      <p className="font-medium text-foreground">
+                        {translateLabel(
+                          t.description,
+                          categories?.find((c: Category) => c.id === t.category_id)?.name,
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{t.date}</p>
+                    </div>
+                  </div>
+                  <p
+                    className={`font-semibold ${t.type === "income" ? "text-income" : "text-expense"}`}
+                  >
+                    {t.type === "income" ? "+" : "-"}
+                    {formatCurrency(t.amount)}
+                  </p>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </main>
 
