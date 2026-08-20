@@ -61,12 +61,6 @@ function DashboardPage() {
     (user?.user_metadata?.name as string | undefined) ||
     t("dashboard.defaultUser");
 
-
-  async function handleSignOut() {
-    await signOut();
-    navigate({ to: "/auth" });
-  }
-
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
