@@ -1,4 +1,5 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
+import { LogoutButton } from "@/components/logout-button";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/transactions")({
@@ -15,9 +16,12 @@ function TransactionsLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
-        <div className="mx-auto max-w-md">
-          <h1 className="text-2xl font-bold">Movimientos</h1>
-          <p className="text-sm opacity-90">Gestiona tus ingresos y gastos</p>
+        <div className="mx-auto flex max-w-md items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">Movimientos</h1>
+            <p className="text-sm opacity-90">Gestiona tus ingresos y gastos</p>
+          </div>
+          <LogoutButton />
         </div>
       </header>
       <Outlet />
