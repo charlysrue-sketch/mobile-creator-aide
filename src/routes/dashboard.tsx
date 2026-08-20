@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
+import { LogoutButton } from "@/components/logout-button";
 import { MonthlySpendingLevel } from "@/components/monthly-spending-level";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
