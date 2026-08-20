@@ -101,13 +101,7 @@ function DashboardPage() {
               <p className="text-sm opacity-90">{t("dashboard.hello")}</p>
               <h1 className="text-lg font-semibold">{displayName}</h1>
             </div>
-            <button
-              onClick={handleSignOut}
-              aria-label={t("dashboard.signOut")}
-              className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-white/25"
-            >
-              <LogOut className="h-5 w-5" />
-            </button>
+            <LogoutButton />
           </div>
           <div className="mt-4 flex items-end justify-between gap-4">
             <div>
