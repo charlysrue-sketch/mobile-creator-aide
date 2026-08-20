@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 
-export function LogoutButton({ className }: { className?: string }) {
+export function LogoutButton({ variant = "dark" }: { variant?: "dark" | "light" }) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -13,13 +13,19 @@ export function LogoutButton({ className }: { className?: string }) {
     navigate({ to: "/auth" });
   }
 
+  const variantClasses =
+    variant === "dark"
+      ? "bg-white/15 text-primary-foreground hover:bg-white/25"
+      : "bg-muted text-foreground hover:bg-muted/80";
+
   return (
     <button
       onClick={handleSignOut}
       aria-label={t("dashboard.signOut")}
-      className={`grid h-10 w-10 place-items-center rounded-full bg-white/15 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-white/25 ${className ?? ""}`}
+      className={`grid h-10 w-10 place-items-center rounded-full backdrop-blur-sm transition-colors ${variantClasses}`}
     >
       <LogOut className="h-5 w-5" />
     </button>
   );
 }
+
