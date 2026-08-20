@@ -4,9 +4,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 
 export function LogoutButton({ variant = "dark" }: { variant?: "dark" | "light" }) {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const { t } = useLanguage();
+
+  if (!user) return null;
 
   async function handleSignOut() {
     await signOut();
@@ -28,4 +30,5 @@ export function LogoutButton({ variant = "dark" }: { variant?: "dark" | "light" 
     </button>
   );
 }
+
 
