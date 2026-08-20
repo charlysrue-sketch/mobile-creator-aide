@@ -1,11 +1,10 @@
-import { createFileRoute, Link, redirect } from "@tanstack/react-router";
+import { createFileRoute, Link, redirect, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Plus, ArrowUpRight, ArrowDownRight, Wallet, TrendingUp } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownRight, Wallet, LogOut, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
-import { LogoutButton } from "@/components/logout-button";
 import { MonthlySpendingLevel } from "@/components/monthly-spending-level";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -27,7 +26,8 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function DashboardPage() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   const { t } = useLanguage();
   const translateLabel = (description: string | null, categoryName?: string) => {
     if (description === "Ingreso" || description === "Income") return t("tx.income");
@@ -59,6 +59,12 @@ function DashboardPage() {
     (user?.user_metadata?.full_name as string | undefined) ||
     (user?.user_metadata?.name as string | undefined) ||
     t("dashboard.defaultUser");
+
+
+  async function handleSignOut() {
+    await signOut();
+    navigate({ to: "/auth" });
+  }
 
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
@@ -94,7 +100,13 @@ function DashboardPage() {
               <p className="text-sm opacity-90">{t("dashboard.hello")}</p>
               <h1 className="text-lg font-semibold">{displayName}</h1>
             </div>
-            <LogoutButton />
+            <button
+              onClick={handleSignOut}
+              aria-label={t("dashboard.signOut")}
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/15 text-primary-foreground backdrop-blur-sm transition-colors hover:bg-white/25"
+            >
+              <LogOut className="h-5 w-5" />
+            </button>
           </div>
           <div className="mt-4 flex items-end justify-between gap-4">
             <div>

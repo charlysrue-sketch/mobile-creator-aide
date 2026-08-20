@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, List, FileBarChart, Crown } from "lucide-react";
+import { Home, List, FileBarChart, Crown, Settings } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
 const items = [
@@ -7,6 +7,7 @@ const items = [
   { to: "/transactions", key: "nav.transactions", icon: List },
   { to: "/reports", key: "nav.reports", icon: FileBarChart },
   { to: "/subscription", key: "nav.premium", icon: Crown },
+  { to: "/settings", key: "nav.settings", icon: Settings },
 ];
 
 export function MobileNav() {

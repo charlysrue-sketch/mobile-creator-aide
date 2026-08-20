@@ -12,7 +12,6 @@ import {
   TrendingDown,
   PiggyBank,
 } from "lucide-react";
-import { LogoutButton } from "@/components/logout-button";
 import {
   Bar,
   BarChart,
@@ -94,12 +93,9 @@ function ReportsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
-        <div className="mx-auto flex max-w-md items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
-            <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
-          </div>
-          <LogoutButton />
+        <div className="mx-auto max-w-md">
+          <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
+          <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
         </div>
       </header>
 

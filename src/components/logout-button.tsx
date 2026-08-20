@@ -30,5 +30,3 @@ export function LogoutButton({ variant = "dark" }: { variant?: "dark" | "light" 
     </button>
   );
 }
-
-
