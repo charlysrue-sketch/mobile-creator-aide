@@ -154,6 +154,8 @@ function NewTransactionPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const expenseSectionRef = useRef<HTMLDivElement>(null);
+
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
