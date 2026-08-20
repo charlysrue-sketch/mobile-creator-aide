@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, Crown, RefreshCw } from "lucide-react";
 import { checkSubscription, createCheckout, createPortalSession } from "@/lib/billing.functions";
 import { MobileNav } from "@/components/mobile-nav";
+import { LogoutButton } from "@/components/logout-button";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 
