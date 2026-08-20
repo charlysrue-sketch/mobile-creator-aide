@@ -156,6 +156,18 @@ function NewTransactionPage() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const expenseSectionRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!pickerOpen) return;
+    function handleClick(e: MouseEvent) {
+      if (expenseSectionRef.current && !expenseSectionRef.current.contains(e.target as Node)) {
+        setPickerOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [pickerOpen]);
+
+
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
