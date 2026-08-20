@@ -70,10 +70,13 @@ function SettingsPage() {
     const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
     const { error } = await supabase
       .from("profiles")
-      .update({ full_name: fullName, email: email.trim() })
-      .eq("id", user.id);
+      .upsert(
+        { id: user.id, full_name: fullName, email: email.trim() },
+        { onConflict: "id" },
+      );
     setSaving(false);
     if (error) {
+      console.error("profile save error", error);
       toast.error(t("settings.error"));
       return;
     }
