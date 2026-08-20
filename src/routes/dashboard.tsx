@@ -27,8 +27,7 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function DashboardPage() {
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const { t } = useLanguage();
   const translateLabel = (description: string | null, categoryName?: string) => {
     if (description === "Ingreso" || description === "Income") return t("tx.income");
