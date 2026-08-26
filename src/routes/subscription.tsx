@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, Crown, RefreshCw } from "lucide-react";
 import { checkSubscription, createCheckout, createPortalSession } from "@/lib/billing.functions";
 import { MobileNav } from "@/components/mobile-nav";
+import { LogoutButton } from "@/components/logout-button";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 
@@ -63,13 +64,16 @@ function SubscriptionPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <div className="mx-auto w-full max-w-md px-4">
-        <Link
-          to="/dashboard"
-          className="mt-4 flex items-center gap-2 text-sm font-medium text-muted-foreground"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          {t("sub.back")}
-        </Link>
+        <div className="mt-4 flex items-center justify-between">
+          <Link
+            to="/dashboard"
+            className="flex items-center gap-2 text-sm font-medium text-muted-foreground"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {t("sub.back")}
+          </Link>
+          <LogoutButton variant="light" />
+        </div>
 
         <header className="mt-4">
           <h1 className="text-2xl font-bold text-foreground">{t("sub.title")}</h1>
