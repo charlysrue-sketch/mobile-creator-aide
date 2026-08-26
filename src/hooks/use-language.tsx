@@ -219,7 +219,7 @@ const translations: Record<Language, Dict> = {
     "reports.ai.priority.low": "BAJA",
     "reports.ai.reanalyze": "Volver a analizar",
     "reports.locked.title": "Reportes Premium",
-    "reports.locked.body": "Este módulo está disponible solo para el administrador y para usuarios con el plan Premium. Adquiere Premium para desbloquear los reportes y el asistente de IA.",
+    "reports.locked.body": "Get Premium to unlock reports and the AI assistant.",
     "reports.locked.cta": "Obtener Premium",
 
     // Language toggle
@@ -422,7 +422,7 @@ const translations: Record<Language, Dict> = {
     "reports.ai.priority.low": "LOW",
     "reports.ai.reanalyze": "Re-analyze",
     "reports.locked.title": "Premium reports",
-    "reports.locked.body": "This module is available only to the administrator and to Premium subscribers. Get Premium to unlock reports and the AI assistant.",
+    "reports.locked.body": "Get Premium to unlock reports and the AI assistant.",
     "reports.locked.cta": "Get Premium",
 
     "lang.label": "Language",
