@@ -30,6 +30,7 @@ import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
+import { LogoutButton } from "@/components/logout-button";
 
 export const Route = createFileRoute("/reports")({
   ssr: false,
@@ -93,9 +94,12 @@ function ReportsPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
       <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
-        <div className="mx-auto max-w-md">
-          <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
-          <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
+        <div className="mx-auto flex max-w-md items-start justify-between">
+          <div>
+            <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
+            <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
+          </div>
+          <LogoutButton variant="dark" />
         </div>
       </header>
 
