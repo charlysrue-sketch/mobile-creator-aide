@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   TrendingDown,
   PiggyBank,
+  Crown,
 } from "lucide-react";
 import {
   Bar,
@@ -31,6 +32,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
 import { LogoutButton } from "@/components/logout-button";
+import { getReportsAccess } from "@/lib/billing.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/reports")({
   ssr: false,
@@ -64,6 +67,11 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 function ReportsPage() {
   const { t: tr, formatMonth, language } = useLanguage();
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
+  const checkAccess = useServerFn(getReportsAccess);
+  const { data: access, isLoading: accessLoading } = useQuery({
+    queryKey: ["reports-access"],
+    queryFn: () => checkAccess(),
+  });
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
@@ -91,17 +99,56 @@ function ReportsPage() {
   }
   const months = Array.from(grouped.keys()).sort((a, b) => (a < b ? 1 : -1));
 
+  const header = (
+    <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
+      <div className="mx-auto flex max-w-md items-start justify-between">
+        <div>
+          <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
+          <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
+        </div>
+        <LogoutButton variant="dark" />
+      </div>
+    </header>
+  );
+
+  if (accessLoading) {
+    return (
+      <div className="flex min-h-screen flex-col bg-background pb-24">
+        {header}
+        <main className="mx-auto flex w-full max-w-md items-center justify-center px-4 pt-10">
+          <Loader2 className="h-6 w-6 animate-spin text-primary" />
+        </main>
+        <MobileNav />
+      </div>
+    );
+  }
+
+  if (!access?.allowed) {
+    return (
+      <div className="flex min-h-screen flex-col bg-background pb-24">
+        {header}
+        <main className="mx-auto w-full max-w-md px-4 pt-6">
+          <div className="rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+            <Crown className="mx-auto h-10 w-10 text-primary" />
+            <h2 className="mt-3 text-lg font-bold">{tr("reports.locked.title")}</h2>
+            <p className="mt-2 text-sm text-muted-foreground">{tr("reports.locked.body")}</p>
+            <Link
+              to="/subscription"
+              className="mt-5 inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+            >
+              {tr("reports.locked.cta")}
+            </Link>
+          </div>
+        </main>
+        <MobileNav />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-background pb-24">
-      <header className="safe-top header-gradient px-6 pb-12 pt-6 text-primary-foreground">
-        <div className="mx-auto flex max-w-md items-start justify-between">
-          <div>
-            <h1 className="text-2xl font-bold">{tr("reports.title")}</h1>
-            <p className="mt-1 text-sm opacity-90">{tr("reports.subtitle")}</p>
-          </div>
-          <LogoutButton variant="dark" />
-        </div>
-      </header>
+      {header}
+
 
       <main className="mx-auto w-full max-w-md px-4 pt-6">
         <AiAssistantSection

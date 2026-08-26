@@ -112,3 +112,21 @@ export const createPortalSession = createServerFn({ method: "POST" })
     });
     return { url: session.url };
   });
+
+export const ADMIN_EMAIL = "charlys_rue@hotmail.com";
+
+export const getReportsAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const email = emailFromClaims(context.claims as Record<string, unknown>);
+    if (email.toLowerCase() === ADMIN_EMAIL) {
+      return { allowed: true, isAdmin: true, subscribed: false };
+    }
+    const customerId = await findCustomerId(email);
+    if (!customerId) return { allowed: false, isAdmin: false, subscribed: false };
+    const subs = await stripeRequest<{ data: { id: string }[] }>(
+      `subscriptions?customer=${customerId}&status=active&limit=1`,
+    );
+    const subscribed = subs.data.length > 0;
+    return { allowed: subscribed, isAdmin: false, subscribed };
+  });
