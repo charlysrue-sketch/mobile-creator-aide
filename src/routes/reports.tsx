@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   TrendingDown,
   PiggyBank,
+  Crown,
 } from "lucide-react";
 import {
   Bar,
@@ -31,6 +32,8 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
 import { LogoutButton } from "@/components/logout-button";
+import { getReportsAccess } from "@/lib/billing.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/reports")({
   ssr: false,
@@ -64,6 +67,11 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 function ReportsPage() {
   const { t: tr, formatMonth, language } = useLanguage();
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
+  const checkAccess = useServerFn(getReportsAccess);
+  const { data: access, isLoading: accessLoading } = useQuery({
+    queryKey: ["reports-access"],
+    queryFn: () => checkAccess(),
+  });
   const { data: transactions } = useQuery({
     queryKey: ["transactions"],
     queryFn: () => getTransactions({ data: {} }),
