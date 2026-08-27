@@ -14,6 +14,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      analytics_events: {
+        Row: {
+          created_at: string
+          event_name: string
+          event_properties: Json
+          id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_name: string
+          event_properties?: Json
+          id?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_name?: string
+          event_properties?: Json
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           color: string
@@ -231,15 +255,87 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      admin_analytics_daily: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cumulative_users: number
+          dau: number
+          day: string
+          expense: number
+          income: number
+          new_users: number
+          returning_users: number
+          transactions: number
+        }[]
+      }
+      admin_analytics_features: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          event_name: string
+          events: number
+          pct_active: number
+          users: number
+        }[]
+      }
+      admin_analytics_funnel: {
+        Args: never
+        Returns: {
+          step: string
+          step_order: number
+          users: number
+        }[]
+      }
+      admin_analytics_overview: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
+      admin_analytics_retention: {
+        Args: never
+        Returns: {
+          cohort: string
+          d1: number
+          d14: number
+          d30: number
+          d7: number
+          users: number
+        }[]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -366,6 +462,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
