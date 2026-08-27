@@ -7,6 +7,7 @@ import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
+import { useTrackView } from "@/hooks/use-analytics";
 
 export const Route = createFileRoute("/transactions/")({
   component: TransactionsListPage,
@@ -17,6 +18,7 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function TransactionsListPage() {
   const { t, formatMonth } = useLanguage();
+  useTrackView("transactions_viewed");
   const translateLabel = (description: string | null, categoryName?: string) => {
     if (description === "Ingreso" || description === "Income") return t("tx.income");
     const key = description || categoryName;
