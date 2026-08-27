@@ -110,6 +110,20 @@ function SettingsPage() {
       </header>
 
       <main className="mx-auto w-full max-w-md px-4">
+        {adminStatus?.isAdmin ? (
+          <Link
+            to="/admin/analytics"
+            className="mb-3 flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm"
+          >
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+              <BarChart3 className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">Admin · Analytics</p>
+              <p className="text-xs text-muted-foreground">Métricas de uso de la aplicación</p>
+            </div>
+          </Link>
+        ) : null}
         <form onSubmit={handleSave} className="rounded-2xl bg-card p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">
