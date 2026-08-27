@@ -7,6 +7,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { track, useTrackView } from "@/hooks/use-analytics";
+import { getAdminStatus } from "@/lib/analytics.functions";
+import { Link } from "@tanstack/react-router";
+import { BarChart3 } from "lucide-react";
 import { MobileNav } from "@/components/mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 
@@ -38,6 +41,10 @@ function SettingsPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
   useTrackView("settings_viewed");
+  const { data: adminStatus } = useQuery({
+    queryKey: ["admin-status"],
+    queryFn: () => getAdminStatus(),
+  });
   const queryClient = useQueryClient();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -82,6 +89,7 @@ function SettingsPage() {
       toast.error(t("settings.error"));
       return;
     }
+    void track("profile_updated", { oncePerDay: false });
     await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
     toast.success(t("settings.saved"));
   }
