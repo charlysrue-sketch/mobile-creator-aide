@@ -90,6 +90,8 @@ const translations: Record<Language, Dict> = {
 
     "nav.home": "Inicio",
     "nav.transactions": "Movimientos",
+    "tx.header.title": "Movimientos",
+    "tx.header.subtitle": "Gestiona tus ingresos y gastos",
     "nav.reports": "Reportes",
     "sub.back": "Volver",
     "sub.title": "Plan Premium",
@@ -297,6 +299,8 @@ const translations: Record<Language, Dict> = {
     "nav.home": "Home",
 
     "nav.transactions": "Activity",
+    "tx.header.title": "Activity",
+    "tx.header.subtitle": "Manage your income and expenses",
     "nav.reports": "Reports",
     "sub.back": "Back",
     "sub.title": "Premium plan",
