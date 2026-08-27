@@ -97,14 +97,23 @@ export const getAnalytics = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => rangeSchema.parse(input))
   .handler(async ({ data, context }) => {
+    // La autorización se verifica con el cliente del usuario (RLS/rol), nunca con el cliente admin.
+    const isAdmin = await callRpc<boolean>(context.supabase, "has_role", {
+      _user_id: context.userId,
+      _role: "admin",
+    });
+    if (!isAdmin) throw new Error("Forbidden");
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const args = { p_from: data.from, p_to: data.to };
     const [overview, daily, features, retention, funnel] = await Promise.all([
-      callRpc<Overview>(context.supabase, "admin_analytics_overview", args),
-      callRpc<DailyRow[]>(context.supabase, "admin_analytics_daily", args),
-      callRpc<FeatureRow[]>(context.supabase, "admin_analytics_features", args),
-      callRpc<RetentionRow[]>(context.supabase, "admin_analytics_retention"),
-      callRpc<FunnelRow[]>(context.supabase, "admin_analytics_funnel"),
+      callRpc<Overview>(supabaseAdmin, "admin_analytics_overview", args),
+      callRpc<DailyRow[]>(supabaseAdmin, "admin_analytics_daily", args),
+      callRpc<FeatureRow[]>(supabaseAdmin, "admin_analytics_features", args),
+      callRpc<RetentionRow[]>(supabaseAdmin, "admin_analytics_retention"),
+      callRpc<FunnelRow[]>(supabaseAdmin, "admin_analytics_funnel"),
     ]);
+
 
     return {
       overview: overview ?? {},
