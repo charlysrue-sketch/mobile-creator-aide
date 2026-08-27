@@ -6,6 +6,10 @@ import { User } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
+import { track, useTrackView } from "@/hooks/use-analytics";
+import { getAdminStatus } from "@/lib/analytics.functions";
+import { Link } from "@tanstack/react-router";
+import { BarChart3 } from "lucide-react";
 import { MobileNav } from "@/components/mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 
@@ -36,6 +40,11 @@ export const Route = createFileRoute("/settings")({
 function SettingsPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  useTrackView("settings_viewed");
+  const { data: adminStatus } = useQuery({
+    queryKey: ["admin-status"],
+    queryFn: () => getAdminStatus(),
+  });
   const queryClient = useQueryClient();
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
@@ -80,6 +89,7 @@ function SettingsPage() {
       toast.error(t("settings.error"));
       return;
     }
+    void track("profile_updated", { oncePerDay: false });
     await queryClient.invalidateQueries({ queryKey: ["profile", user.id] });
     toast.success(t("settings.saved"));
   }
@@ -100,6 +110,20 @@ function SettingsPage() {
       </header>
 
       <main className="mx-auto w-full max-w-md px-4">
+        {adminStatus?.isAdmin ? (
+          <Link
+            to="/admin/analytics"
+            className="mb-3 flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm"
+          >
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+              <BarChart3 className="h-5 w-5" />
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-foreground">Admin · Analytics</p>
+              <p className="text-xs text-muted-foreground">Métricas de uso de la aplicación</p>
+            </div>
+          </Link>
+        ) : null}
         <form onSubmit={handleSave} className="rounded-2xl bg-card p-5 shadow-sm">
           <div className="flex items-center gap-3">
             <div className="grid h-12 w-12 place-items-center rounded-full bg-muted text-muted-foreground">

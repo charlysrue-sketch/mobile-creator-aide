@@ -10,6 +10,7 @@ import { LogoutButton } from "@/components/logout-button";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
+import { useTrackView } from "@/hooks/use-analytics";
 import { getExpenseIcon } from "@/lib/expense-icons";
 import type { LucideIcon } from "lucide-react";
 
@@ -29,6 +30,7 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 function DashboardPage() {
   const { user } = useAuth();
   const { t } = useLanguage();
+  useTrackView("dashboard_viewed");
   const translateLabel = (description: string | null, categoryName?: string) => {
     if (description === "Ingreso" || description === "Income") return t("tx.income");
     const key = description || categoryName;

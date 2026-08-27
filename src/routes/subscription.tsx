@@ -8,6 +8,7 @@ import { MobileNav } from "@/components/mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
+import { useTrackView } from "@/hooks/use-analytics";
 
 export const Route = createFileRoute("/subscription")({
   head: () => ({
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/subscription")({
 
 function SubscriptionPage() {
   const { t } = useLanguage();
+  useTrackView("subscription_viewed");
   const { user, isLoading: authLoading } = useAuth();
   const check = useServerFn(checkSubscription);
   const checkout = useServerFn(createCheckout);

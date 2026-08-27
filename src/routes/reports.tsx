@@ -31,6 +31,7 @@ import { MobileNav } from "@/components/mobile-nav";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
+import { track, useTrackView } from "@/hooks/use-analytics";
 import { LogoutButton } from "@/components/logout-button";
 import { getReportsAccess } from "@/lib/billing.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -65,6 +66,7 @@ type Transaction = Database["public"]["Tables"]["transactions"]["Row"];
 type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function ReportsPage() {
+  useTrackView("report_viewed");
   const { t: tr, formatMonth, language } = useLanguage();
   const [analysis, setAnalysis] = useState<AiAnalysis | null>(null);
   const checkAccess = useServerFn(getReportsAccess);
@@ -83,7 +85,10 @@ function ReportsPage() {
   });
 
   const aiMutation = useMutation({
-    mutationFn: () => analyzeFinances({ data: { language } }),
+    mutationFn: async () => {
+      void track("ai_analysis_used", { oncePerDay: false });
+      return analyzeFinances({ data: { language } });
+    },
     onSuccess: (res) => setAnalysis(res.analysis),
   });
 

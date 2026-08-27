@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, DollarSign } from "lucide-react";
+import { track } from "@/hooks/use-analytics";
 import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
 import { useLanguage } from "@/hooks/use-language";
@@ -251,6 +252,9 @@ function NewTransactionPage() {
           saved_expenses: newSavedExpenses,
         },
       }).catch(() => {});
+      void track("transaction_created", { oncePerDay: false });
+      if (hasIncome) void track("income_saved", { oncePerDay: false });
+      if (hasExpense) void track("expense_saved", { oncePerDay: false });
       queryClient.invalidateQueries({ queryKey: ["transactions"] });
       navigate({ to: "/transactions" });
     } catch (err: unknown) {

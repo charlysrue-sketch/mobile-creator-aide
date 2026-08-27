@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { z } from "zod";
 import { Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { track } from "@/hooks/use-analytics";
 import { lovable } from "@/integrations/lovable";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
@@ -44,6 +45,7 @@ function AuthPage() {
       if (isLogin) {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        void track("login", { oncePerDay: false });
         navigate({ to: "/dashboard" });
       } else {
         const { error } = await supabase.auth.signUp({
@@ -55,6 +57,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
+        void track("signup", { oncePerDay: false });
         setMessage(t("auth.confirmEmail"));
       }
     } catch (err: unknown) {
