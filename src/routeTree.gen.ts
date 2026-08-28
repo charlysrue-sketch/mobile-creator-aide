@@ -10,11 +10,13 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TransactionsRouteImport } from './routes/transactions'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ReportsRouteImport } from './routes/reports'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as BudgetRouteImport } from './routes/budget'
 import { Route as AuthRouteImport } from './routes/auth'
@@ -26,6 +28,11 @@ import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 const TransactionsRoute = TransactionsRouteImport.update({
   id: '/transactions',
   path: '/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SubscriptionRoute = SubscriptionRouteImport.update({
@@ -51,6 +58,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const ReportsRoute = ReportsRouteImport.update({
   id: '/reports',
   path: '/reports',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -94,11 +106,13 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/budget': typeof BudgetRoute
   '/dashboard': typeof DashboardRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subscription': typeof SubscriptionRoute
+  '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/transactions/new': typeof TransactionsNewRoute
@@ -109,11 +123,13 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/budget': typeof BudgetRoute
   '/dashboard': typeof DashboardRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subscription': typeof SubscriptionRoute
+  '/terms': typeof TermsRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/transactions/new': typeof TransactionsNewRoute
   '/transactions': typeof TransactionsIndexRoute
@@ -124,11 +140,13 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/budget': typeof BudgetRoute
   '/dashboard': typeof DashboardRoute
+  '/privacy': typeof PrivacyRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/subscription': typeof SubscriptionRoute
+  '/terms': typeof TermsRoute
   '/transactions': typeof TransactionsRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/transactions/new': typeof TransactionsNewRoute
@@ -141,11 +159,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/budget'
     | '/dashboard'
+    | '/privacy'
     | '/reports'
     | '/reset-password'
     | '/settings'
     | '/sitemap.xml'
     | '/subscription'
+    | '/terms'
     | '/transactions'
     | '/admin/analytics'
     | '/transactions/new'
@@ -156,11 +176,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/budget'
     | '/dashboard'
+    | '/privacy'
     | '/reports'
     | '/reset-password'
     | '/settings'
     | '/sitemap.xml'
     | '/subscription'
+    | '/terms'
     | '/admin/analytics'
     | '/transactions/new'
     | '/transactions'
@@ -170,11 +192,13 @@ export interface FileRouteTypes {
     | '/auth'
     | '/budget'
     | '/dashboard'
+    | '/privacy'
     | '/reports'
     | '/reset-password'
     | '/settings'
     | '/sitemap.xml'
     | '/subscription'
+    | '/terms'
     | '/transactions'
     | '/admin/analytics'
     | '/transactions/new'
@@ -186,11 +210,13 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BudgetRoute: typeof BudgetRoute
   DashboardRoute: typeof DashboardRoute
+  PrivacyRoute: typeof PrivacyRoute
   ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  TermsRoute: typeof TermsRoute
   TransactionsRoute: typeof TransactionsRouteWithChildren
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
 }
@@ -202,6 +228,13 @@ declare module '@tanstack/react-router' {
       path: '/transactions'
       fullPath: '/transactions'
       preLoaderRoute: typeof TransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/subscription': {
@@ -237,6 +270,13 @@ declare module '@tanstack/react-router' {
       path: '/reports'
       fullPath: '/reports'
       preLoaderRoute: typeof ReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -310,11 +350,13 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BudgetRoute: BudgetRoute,
   DashboardRoute: DashboardRoute,
+  PrivacyRoute: PrivacyRoute,
   ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SubscriptionRoute: SubscriptionRoute,
+  TermsRoute: TermsRoute,
   TransactionsRoute: TransactionsRouteWithChildren,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
 }
