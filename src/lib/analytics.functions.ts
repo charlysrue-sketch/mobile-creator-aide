@@ -97,14 +97,18 @@ export const getAnalytics = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => rangeSchema.parse(input))
   .handler(async ({ data, context }) => {
-    // La autorización se verifica con el cliente del usuario (RLS/rol), nunca con el cliente admin.
-    const isAdmin = await callRpc<boolean>(context.supabase, "has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    if (!isAdmin) throw new Error("Forbidden");
-
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    // Autorización: el userId proviene del bearer verificado por el middleware.
+    const { data: roleRow, error: roleError } = await supabaseAdmin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", context.userId)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (roleError) throw new Error(roleError.message);
+    if (!roleRow) throw new Error("Forbidden");
+
     const args = { p_from: data.from, p_to: data.to };
     const [overview, daily, features, retention, funnel] = await Promise.all([
       callRpc<Overview>(supabaseAdmin, "admin_analytics_overview", args),
