@@ -123,6 +123,9 @@ const translations: Record<Language, Dict> = {
     "settings.saving": "Guardando...",
     "settings.saved": "Datos actualizados",
     "settings.error": "No se pudieron guardar los cambios",
+    "settings.legal": "Legal",
+    "settings.terms": "Términos y Condiciones",
+    "settings.privacy": "Política de Privacidad",
 
     // Transactions list
     "txlist.prev": "Mes anterior",
@@ -332,6 +335,9 @@ const translations: Record<Language, Dict> = {
     "settings.saving": "Saving...",
     "settings.saved": "Details updated",
     "settings.error": "Could not save your changes",
+    "settings.legal": "Legal",
+    "settings.terms": "Terms & Conditions",
+    "settings.privacy": "Privacy Policy",
 
     "txlist.prev": "Previous month",
     "txlist.next": "Next month",

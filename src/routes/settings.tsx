@@ -9,7 +9,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { track, useTrackView } from "@/hooks/use-analytics";
 import { getAdminStatus } from "@/lib/analytics.functions";
 import { Link } from "@tanstack/react-router";
-import { BarChart3 } from "lucide-react";
+import { BarChart3, FileText, ShieldCheck } from "lucide-react";
 import { MobileNav } from "@/components/mobile-nav";
 import { LogoutButton } from "@/components/logout-button";
 
@@ -172,6 +172,34 @@ function SettingsPage() {
             {saving ? t("settings.saving") : t("settings.save")}
           </button>
         </form>
+
+        <p className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          {t("settings.legal")}
+        </p>
+        <div className="space-y-3">
+          <Link
+            to="/terms"
+            className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm"
+          >
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+              <FileText className="h-5 w-5" />
+            </div>
+            <p className="text-sm font-semibold text-foreground">
+              {t("settings.terms")}
+            </p>
+          </Link>
+          <Link
+            to="/privacy"
+            className="flex items-center gap-3 rounded-2xl bg-card p-4 shadow-sm"
+          >
+            <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+              <ShieldCheck className="h-5 w-5" />
+            </div>
+            <p className="text-sm font-semibold text-foreground">
+              {t("settings.privacy")}
+            </p>
+          </Link>
+        </div>
       </main>
 
       <MobileNav />
