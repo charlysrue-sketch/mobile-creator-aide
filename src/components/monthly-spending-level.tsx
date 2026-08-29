@@ -88,6 +88,12 @@ export function MonthlySpendingLevel({
 }) {
   const { t } = useLanguage();
 
+  const translateLabel = (categoryName?: string) => {
+    if (!categoryName) return t("reports.noCategory");
+    const translated = t(`expense.${categoryName}`);
+    return translated === `expense.${categoryName}` ? categoryName : translated;
+  };
+
   const items = useMemo<SpendingCategory[]>(() => {
     const catMap = new Map(categories.map((c) => [c.id, c.name]));
     const buckets = yearMonthBuckets(transactions);
@@ -104,7 +110,7 @@ export function MonthlySpendingLevel({
 
     const ranked = [...currentByCategory.entries()]
       .map(([catId, amount]) => {
-        const name = catMap.get(catId) ?? t("reports.noCategory");
+        const name = translateLabel(catMap.get(catId));
         const health = getHealthKey(amount, income);
         const history = months.map((m) => buckets.get(m)?.get(catId) ?? 0);
         const maxHistory = Math.max(...history, 1);
