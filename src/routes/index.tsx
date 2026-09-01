@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Shield, Smartphone, TrendingUp } from "lucide-react";
 import type { ComponentType } from "react";
 import { useLanguage } from "@/hooks/use-language";
+import cresiaLogo from "@/assets/cresia-logo.png";
 
 export const Route = createFileRoute("/")({
   component: LandingPage,
@@ -13,12 +14,7 @@ function LandingPage() {
     <div className="flex min-h-screen flex-col bg-background">
       <header className="safe-top px-6 py-5">
         <div className="mx-auto flex max-w-md items-center justify-between">
-          <div className="flex items-center gap-2 text-primary">
-            <div className="grid h-8 w-8 place-items-center rounded-lg bg-primary text-primary-foreground">
-              <TrendingUp className="h-5 w-5" />
-            </div>
-            <span className="font-semibold">{t("brand")}</span>
-          </div>
+          <img src={cresiaLogo} alt="Cresia" className="h-9 w-auto" />
           <Link to="/auth" className="text-sm font-medium text-foreground">
             {t("landing.enter")}
           </Link>
