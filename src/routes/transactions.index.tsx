@@ -154,6 +154,18 @@ function TransactionsListPage() {
                     {formatCurrency(t.amount)}
                   </p>
                   <button
+                    onClick={() => {
+                      const catName = categories?.find((c: Category) => c.id === t.category_id)?.name;
+                      if (catName) {
+                        navigate({ to: "/transactions/new", search: { cat: catName } });
+                      }
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-income/10 hover:text-income"
+                    aria-label={t("txlist.addMore")}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                  <button
                     onClick={() => handleEdit(t)}
                     className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                     aria-label={txListLabel2("edit")}
