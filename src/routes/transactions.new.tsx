@@ -414,27 +414,52 @@ function NewTransactionPage() {
               )}
               {selectedItems.map((item) => {
                 const Icon = getExpenseIcon(item);
+                const rows = expenses[item] ?? [""];
                 return (
-                <label key={item} className="block">
-                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
-                      <Icon className="h-3.5 w-3.5" />
+                <div key={item} className="block">
+                  <span className="flex items-center justify-between gap-2 text-sm font-medium text-foreground">
+                    <span className="flex items-center gap-2">
+                      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      {t(`expense.${item}`)}
                     </span>
-                    {t(`expense.${item}`)}
+                    <button
+                      type="button"
+                      onClick={() => addRow(item)}
+                      className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                      aria-label={t("txlist.addMore")}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
                   </span>
-                  <div className="relative mt-1">
-                    <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={expenses[item] ?? ""}
-                      onChange={(e) => setExpenses((prev) => ({ ...prev, [item]: e.target.value }))}
-                      className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                      placeholder="0.00"
-                    />
+                  <div className="mt-1 space-y-2">
+                    {rows.map((amt, idx) => (
+                      <div key={idx} className="relative">
+                        <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={amt}
+                          onChange={(e) => setRowAmount(item, idx, e.target.value)}
+                          className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-10 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                          placeholder="0.00"
+                        />
+                        {rows.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeRow(item, idx)}
+                            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            aria-label={t("txlist.removeRow")}
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                </label>
+                </div>
                 );
               })}
             </div>
