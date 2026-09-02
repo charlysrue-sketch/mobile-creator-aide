@@ -68,7 +68,16 @@ function useTransactionDraft() {
         }
         const amt = Number(row.income_amount ?? 0);
         setIncomeAmount(amt > 0 ? String(amt) : "");
-        const exp = (row.expenses ?? {}) as Record<string, string>;
+        const rawExp = (row.expenses ?? {}) as Record<string, unknown>;
+        const exp: Record<string, string[]> = {};
+        for (const [k, v] of Object.entries(rawExp)) {
+          const arr = Array.isArray(v)
+            ? v.map((x) => String(x ?? "")).filter((x) => x !== "")
+            : v !== undefined && v !== null && String(v) !== ""
+              ? [String(v)]
+              : [];
+          if (arr.length) exp[k] = arr;
+        }
         setExpensesState(exp);
         const freq = (row.frequency ?? "monthly") as IncomeFrequency;
         setFrequency(freq);
