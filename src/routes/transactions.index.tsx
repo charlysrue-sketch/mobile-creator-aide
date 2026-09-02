@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2, ArrowUpRight, ArrowDownRight, ChevronLeft, ChevronRight, Pencil } from "lucide-react";
 import { useState } from "react";
@@ -18,6 +18,7 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function TransactionsListPage() {
   const { t, formatMonth } = useLanguage();
+  const navigate = useNavigate();
   useTrackView("transactions_viewed");
   const translateLabel = (description: string | null, categoryName?: string) => {
     if (description === "Ingreso" || description === "Income") return t("tx.income");
@@ -153,6 +154,18 @@ function TransactionsListPage() {
                     {formatCurrency(t.amount)}
                   </p>
                   <button
+                    onClick={() => {
+                      const catName = categories?.find((c: Category) => c.id === t.category_id)?.name;
+                      if (catName) {
+                        navigate({ to: "/transactions/new", search: { cat: catName } });
+                      }
+                    }}
+                    className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-income/10 hover:text-income"
+                    aria-label={txListLabel2("addMore")}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </button>
+                  <button
                     onClick={() => handleEdit(t)}
                     className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                     aria-label={txListLabel2("edit")}
@@ -184,7 +197,7 @@ function TransactionsListPage() {
       <MobileNav />
     </div>
   );
-  function txListLabel2(k: "edit" | "delete") {
+  function txListLabel2(k: "edit" | "delete" | "addMore") {
     return t(`txlist.${k}`);
   }
 }

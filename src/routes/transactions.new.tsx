@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { ArrowLeft, DollarSign } from "lucide-react";
+import { z } from "zod";
 import { track } from "@/hooks/use-analytics";
 import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
 import { MobileNav } from "@/components/mobile-nav";
@@ -10,6 +11,8 @@ import { getExpenseIcon } from "@/lib/expense-icons";
 
 export const Route = createFileRoute("/transactions/new")({
   component: NewTransactionPage,
+  validateSearch: (search: Record<string, unknown>) =>
+    z.object({ cat: z.string().optional() }).parse(search),
 });
 
 type IncomeFrequency = "weekly" | "biweekly" | "monthly";
@@ -129,6 +132,7 @@ function useTransactionDraft() {
     savedIncome,
     savedExpenses,
     currentMonth,
+    loaded,
     markSaved: (income: number, exp: Record<string, string>) => {
       setSavedIncome(income);
       setSavedExpenses(exp);
@@ -150,11 +154,13 @@ function NewTransactionPage() {
     savedIncome,
     savedExpenses,
     currentMonth,
+    loaded,
     markSaved,
   } = useTransactionDraft();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const search = Route.useSearch();
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
@@ -188,6 +194,19 @@ function NewTransactionPage() {
     return { name, amount: current };
   }).filter((e) => e.amount > 0);
   const hasExpense = expenseEntries.length > 0;
+
+  // Pre-select the category passed via ?cat= (from the "+" button on a row).
+  const catFromSearch = search.cat;
+  const catAppliedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!loaded || !catFromSearch || !categories) return;
+    if (catAppliedRef.current === catFromSearch) return;
+    const exists = expenseItems.includes(catFromSearch);
+    if (!exists) return;
+    catAppliedRef.current = catFromSearch;
+    setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: "" }));
+    setPickerOpen(false);
+  }, [loaded, catFromSearch, categories, expenseItems, setExpenses]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
