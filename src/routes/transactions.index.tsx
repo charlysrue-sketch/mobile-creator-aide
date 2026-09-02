@@ -161,7 +161,7 @@ function TransactionsListPage() {
                       }
                     }}
                     className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-income/10 hover:text-income"
-                    aria-label={t("txlist.addMore")}
+                    aria-label={txListLabel2("addMore")}
                   >
                     <Plus className="h-4 w-4" />
                   </button>
