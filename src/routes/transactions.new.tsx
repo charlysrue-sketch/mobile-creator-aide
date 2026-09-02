@@ -158,6 +158,7 @@ function NewTransactionPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const search = Route.useSearch();
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
