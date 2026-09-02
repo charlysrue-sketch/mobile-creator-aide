@@ -241,7 +241,7 @@ function NewTransactionPage() {
     const exists = expenseItems.includes(catFromSearch);
     if (!exists) return;
     catAppliedRef.current = catFromSearch;
-    setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: "" }));
+    setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: [""] }));
     setPickerOpen(false);
   }, [loaded, catFromSearch, categories, expenseItems, setExpenses]);
 
