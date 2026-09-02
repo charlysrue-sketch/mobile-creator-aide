@@ -154,6 +154,7 @@ function NewTransactionPage() {
     savedIncome,
     savedExpenses,
     currentMonth,
+    loaded,
     markSaved,
   } = useTransactionDraft();
   const [saving, setSaving] = useState(false);
