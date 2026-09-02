@@ -223,10 +223,13 @@ function NewTransactionPage() {
   const hasIncome = currentIncome > 0;
   const showIncomeSuggestion = currentIncome > 0;
 
-  const expenseEntries = expenseItems.map((name) => {
-    const current = Number(expenses[name] ?? "") || 0;
-    return { name, amount: current };
-  }).filter((e) => e.amount > 0);
+  const expenseEntries = expenseItems
+    .map((name) => {
+      const rows = (expenses[name] ?? []).map((v) => Number(v) || 0);
+      const current = rows.reduce((s, n) => s + n, 0);
+      return { name, amount: current };
+    })
+    .filter((e) => e.amount > 0);
   const hasExpense = expenseEntries.length > 0;
 
   // Pre-select the category passed via ?cat= (from the "+" button on a row).
