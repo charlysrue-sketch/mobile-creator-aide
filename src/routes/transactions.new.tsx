@@ -189,8 +189,33 @@ function NewTransactionPage() {
     setExpenses((prev) => {
       const next = { ...prev };
       if (next[name] !== undefined) delete next[name];
-      else next[name] = "";
+      else next[name] = [""];
       return next;
+    });
+  }
+
+  function addRow(name: string) {
+    setExpenses((prev) => ({
+      ...prev,
+      [name]: [...(prev[name] ?? []), ""],
+    }));
+  }
+
+  function removeRow(name: string, idx: number) {
+    setExpenses((prev) => {
+      const arr = (prev[name] ?? []).filter((_, i) => i !== idx);
+      const next = { ...prev };
+      if (arr.length) next[name] = arr;
+      else delete next[name];
+      return next;
+    });
+  }
+
+  function setRowAmount(name: string, idx: number, value: string) {
+    setExpenses((prev) => {
+      const arr = [...(prev[name] ?? [])];
+      arr[idx] = value;
+      return { ...prev, [name]: arr };
     });
   }
 
