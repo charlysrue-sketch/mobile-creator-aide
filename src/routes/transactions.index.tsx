@@ -197,7 +197,7 @@ function TransactionsListPage() {
       <MobileNav />
     </div>
   );
-  function txListLabel2(k: "edit" | "delete") {
+  function txListLabel2(k: "edit" | "delete" | "addMore") {
     return t(`txlist.${k}`);
   }
 }
