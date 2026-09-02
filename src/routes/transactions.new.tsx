@@ -132,6 +132,7 @@ function useTransactionDraft() {
     savedIncome,
     savedExpenses,
     currentMonth,
+    loaded,
     markSaved: (income: number, exp: Record<string, string>) => {
       setSavedIncome(income);
       setSavedExpenses(exp);
