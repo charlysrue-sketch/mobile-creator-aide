@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeft, DollarSign } from "lucide-react";
+import { ArrowLeft, DollarSign, Plus, X } from "lucide-react";
 import { z } from "zod";
 import { track } from "@/hooks/use-analytics";
 import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
