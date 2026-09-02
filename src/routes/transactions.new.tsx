@@ -293,7 +293,8 @@ function NewTransactionPage() {
       // Persist snapshot of what has now been saved, so we don't duplicate on next submit.
       const newSavedExpenses: Record<string, string> = { ...savedExpenses };
       for (const name of expenseItems) {
-        const current = Number(expenses[name] ?? "") || 0;
+        const rows = (expenses[name] ?? []).map((v) => Number(v) || 0);
+        const current = rows.reduce((s, n) => s + n, 0);
         if (current > 0) newSavedExpenses[name] = String(current);
       }
       const newSavedIncome = currentIncome > 0 ? currentIncome : savedIncome;
