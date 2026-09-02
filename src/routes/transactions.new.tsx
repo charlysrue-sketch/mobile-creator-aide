@@ -193,6 +193,19 @@ function NewTransactionPage() {
   }).filter((e) => e.amount > 0);
   const hasExpense = expenseEntries.length > 0;
 
+  // Pre-select the category passed via ?cat= (from the "+" button on a row).
+  const catFromSearch = search.cat;
+  const catAppliedRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!loaded || !catFromSearch || !categories) return;
+    if (catAppliedRef.current === catFromSearch) return;
+    const exists = expenseItems.includes(catFromSearch);
+    if (!exists) return;
+    catAppliedRef.current = catFromSearch;
+    setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: "" }));
+    setPickerOpen(false);
+  }, [loaded, catFromSearch, categories, expenseItems, setExpenses]);
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!hasIncome && !hasExpense) {
