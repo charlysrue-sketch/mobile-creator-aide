@@ -18,6 +18,7 @@ type Category = Database["public"]["Tables"]["categories"]["Row"];
 
 function TransactionsListPage() {
   const { t, formatMonth } = useLanguage();
+  const navigate = useNavigate();
   useTrackView("transactions_viewed");
   const translateLabel = (description: string | null, categoryName?: string) => {
     if (description === "Ingreso" || description === "Income") return t("tx.income");
