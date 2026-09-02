@@ -235,7 +235,7 @@ export const upsertSnapshot = createServerFn({ method: "POST" })
 const draftSchema = z.object({
   income_amount: z.number().nonnegative(),
   frequency: z.enum(["weekly", "biweekly", "monthly"]),
-  expenses: z.record(z.string(), z.string()),
+  expenses: z.record(z.string(), z.array(z.string())),
   saved_income_amount: z.number().nonnegative().optional(),
   saved_expenses: z.record(z.string(), z.string()).optional(),
   year_month: yearMonthSchema.optional(),
