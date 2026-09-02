@@ -137,6 +137,7 @@ const translations: Record<Language, Dict> = {
     "txlist.edit": "Editar",
     "txlist.delete": "Eliminar",
     "txlist.newAmount": "Nuevo monto",
+    "txlist.addMore": "Agregar otro en esta categoría",
 
     // New transaction
     "tx.back": "Volver",
