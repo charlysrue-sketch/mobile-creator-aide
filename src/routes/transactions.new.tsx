@@ -121,8 +121,8 @@ function useTransactionDraft() {
   const setExpenses = useCallback(
     (
       updater:
-        | Record<string, string>
-        | ((prev: Record<string, string>) => Record<string, string>),
+        | Record<string, string[]>
+        | ((prev: Record<string, string[]>) => Record<string, string[]>),
     ) => {
       setExpensesState((prev) =>
         typeof updater === "function" ? updater(prev) : updater,
