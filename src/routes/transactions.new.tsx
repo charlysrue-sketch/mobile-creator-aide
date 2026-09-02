@@ -49,7 +49,7 @@ function buildExpenseGroups(cats: ExpenseCategory[]) {
 function useTransactionDraft() {
   const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const [incomeAmount, setIncomeAmount] = useState("");
-  const [expenses, setExpensesState] = useState<Record<string, string>>({});
+  const [expenses, setExpensesState] = useState<Record<string, string[]>>({});
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
   const [loaded, setLoaded] = useState(false);
   const [savedIncome, setSavedIncome] = useState(0);
