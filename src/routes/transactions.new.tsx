@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeft, DollarSign } from "lucide-react";
+import { ArrowLeft, DollarSign, Plus, X } from "lucide-react";
 import { z } from "zod";
 import { track } from "@/hooks/use-analytics";
 import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
@@ -49,7 +49,7 @@ function buildExpenseGroups(cats: ExpenseCategory[]) {
 function useTransactionDraft() {
   const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const [incomeAmount, setIncomeAmount] = useState("");
-  const [expenses, setExpensesState] = useState<Record<string, string>>({});
+  const [expenses, setExpensesState] = useState<Record<string, string[]>>({});
   const [frequency, setFrequency] = useState<IncomeFrequency>("monthly");
   const [loaded, setLoaded] = useState(false);
   const [savedIncome, setSavedIncome] = useState(0);
@@ -68,7 +68,16 @@ function useTransactionDraft() {
         }
         const amt = Number(row.income_amount ?? 0);
         setIncomeAmount(amt > 0 ? String(amt) : "");
-        const exp = (row.expenses ?? {}) as Record<string, string>;
+        const rawExp = (row.expenses ?? {}) as Record<string, unknown>;
+        const exp: Record<string, string[]> = {};
+        for (const [k, v] of Object.entries(rawExp)) {
+          const arr = Array.isArray(v)
+            ? v.map((x) => String(x ?? "")).filter((x) => x !== "")
+            : v !== undefined && v !== null && String(v) !== ""
+              ? [String(v)]
+              : [];
+          if (arr.length) exp[k] = arr;
+        }
         setExpensesState(exp);
         const freq = (row.frequency ?? "monthly") as IncomeFrequency;
         setFrequency(freq);
@@ -112,8 +121,8 @@ function useTransactionDraft() {
   const setExpenses = useCallback(
     (
       updater:
-        | Record<string, string>
-        | ((prev: Record<string, string>) => Record<string, string>),
+        | Record<string, string[]>
+        | ((prev: Record<string, string[]>) => Record<string, string[]>),
     ) => {
       setExpensesState((prev) =>
         typeof updater === "function" ? updater(prev) : updater,
@@ -180,8 +189,33 @@ function NewTransactionPage() {
     setExpenses((prev) => {
       const next = { ...prev };
       if (next[name] !== undefined) delete next[name];
-      else next[name] = "";
+      else next[name] = [""];
       return next;
+    });
+  }
+
+  function addRow(name: string) {
+    setExpenses((prev) => ({
+      ...prev,
+      [name]: [...(prev[name] ?? []), ""],
+    }));
+  }
+
+  function removeRow(name: string, idx: number) {
+    setExpenses((prev) => {
+      const arr = (prev[name] ?? []).filter((_, i) => i !== idx);
+      const next = { ...prev };
+      if (arr.length) next[name] = arr;
+      else delete next[name];
+      return next;
+    });
+  }
+
+  function setRowAmount(name: string, idx: number, value: string) {
+    setExpenses((prev) => {
+      const arr = [...(prev[name] ?? [])];
+      arr[idx] = value;
+      return { ...prev, [name]: arr };
     });
   }
 
@@ -189,10 +223,13 @@ function NewTransactionPage() {
   const hasIncome = currentIncome > 0;
   const showIncomeSuggestion = currentIncome > 0;
 
-  const expenseEntries = expenseItems.map((name) => {
-    const current = Number(expenses[name] ?? "") || 0;
-    return { name, amount: current };
-  }).filter((e) => e.amount > 0);
+  const expenseEntries = expenseItems
+    .map((name) => {
+      const rows = (expenses[name] ?? []).map((v) => Number(v) || 0);
+      const current = rows.reduce((s, n) => s + n, 0);
+      return { name, amount: current };
+    })
+    .filter((e) => e.amount > 0);
   const hasExpense = expenseEntries.length > 0;
 
   // Pre-select the category passed via ?cat= (from the "+" button on a row).
@@ -204,7 +241,7 @@ function NewTransactionPage() {
     const exists = expenseItems.includes(catFromSearch);
     if (!exists) return;
     catAppliedRef.current = catFromSearch;
-    setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: "" }));
+    setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: [""] }));
     setPickerOpen(false);
   }, [loaded, catFromSearch, categories, expenseItems, setExpenses]);
 
@@ -256,7 +293,8 @@ function NewTransactionPage() {
       // Persist snapshot of what has now been saved, so we don't duplicate on next submit.
       const newSavedExpenses: Record<string, string> = { ...savedExpenses };
       for (const name of expenseItems) {
-        const current = Number(expenses[name] ?? "") || 0;
+        const rows = (expenses[name] ?? []).map((v) => Number(v) || 0);
+        const current = rows.reduce((s, n) => s + n, 0);
         if (current > 0) newSavedExpenses[name] = String(current);
       }
       const newSavedIncome = currentIncome > 0 ? currentIncome : savedIncome;
@@ -376,27 +414,52 @@ function NewTransactionPage() {
               )}
               {selectedItems.map((item) => {
                 const Icon = getExpenseIcon(item);
+                const rows = expenses[item] ?? [""];
                 return (
-                <label key={item} className="block">
-                  <span className="flex items-center gap-2 text-sm font-medium text-foreground">
-                    <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
-                      <Icon className="h-3.5 w-3.5" />
+                <div key={item} className="block">
+                  <span className="flex items-center justify-between gap-2 text-sm font-medium text-foreground">
+                    <span className="flex items-center gap-2">
+                      <span className="grid h-6 w-6 place-items-center rounded-md bg-primary/10 text-primary">
+                        <Icon className="h-3.5 w-3.5" />
+                      </span>
+                      {t(`expense.${item}`)}
                     </span>
-                    {t(`expense.${item}`)}
+                    <button
+                      type="button"
+                      onClick={() => addRow(item)}
+                      className="grid h-7 w-7 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
+                      aria-label={t("txlist.addMore")}
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
                   </span>
-                  <div className="relative mt-1">
-                    <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                    <input
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={expenses[item] ?? ""}
-                      onChange={(e) => setExpenses((prev) => ({ ...prev, [item]: e.target.value }))}
-                      className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-4 text-foreground outline-none focus:ring-2 focus:ring-ring"
-                      placeholder="0.00"
-                    />
+                  <div className="mt-1 space-y-2">
+                    {rows.map((amt, idx) => (
+                      <div key={idx} className="relative">
+                        <DollarSign className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+                        <input
+                          type="number"
+                          step="0.01"
+                          min="0"
+                          value={amt}
+                          onChange={(e) => setRowAmount(item, idx, e.target.value)}
+                          className="w-full rounded-xl border border-input bg-background py-3 pl-10 pr-10 text-foreground outline-none focus:ring-2 focus:ring-ring"
+                          placeholder="0.00"
+                        />
+                        {rows.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeRow(item, idx)}
+                            className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                            aria-label={t("txlist.removeRow")}
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                </label>
+                </div>
                 );
               })}
             </div>
