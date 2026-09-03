@@ -130,3 +130,40 @@ export const getReportsAccess = createServerFn({ method: "GET" })
     const subscribed = subs.data.length > 0;
     return { allowed: subscribed, isAdmin: false, subscribed };
   });
+
+export const deleteAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { cancelSubscription: boolean }) => ({
+    cancelSubscription: Boolean(input?.cancelSubscription),
+  }))
+  .handler(async ({ data, context }) => {
+    const userId = context.userId;
+    const email = emailFromClaims(context.claims as Record<string, unknown>);
+
+    if (data.cancelSubscription) {
+      const customerId = await findCustomerId(email);
+      if (customerId) {
+        const subs = await stripeRequest<{ data: { id: string }[] }>(
+          `subscriptions?customer=${customerId}&status=active&limit=100`,
+        );
+        for (const sub of subs.data) {
+          await stripeRequest(`subscriptions/${sub.id}`, { method: "DELETE" });
+        }
+      }
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    await supabaseAdmin.from("transactions").delete().eq("user_id", userId);
+    await supabaseAdmin.from("monthly_budgets").delete().eq("user_id", userId);
+    await supabaseAdmin.from("monthly_snapshots").delete().eq("user_id", userId);
+    await supabaseAdmin.from("transaction_drafts").delete().eq("user_id", userId);
+    await supabaseAdmin.from("analytics_events").delete().eq("user_id", userId);
+    await supabaseAdmin.from("user_roles").delete().eq("user_id", userId);
+    await supabaseAdmin.from("profiles").delete().eq("id", userId);
+
+    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
+    if (error) throw new Error(error.message);
+
+    return { ok: true };
+  });
