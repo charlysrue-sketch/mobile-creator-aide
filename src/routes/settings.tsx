@@ -52,6 +52,26 @@ function SettingsPage() {
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [saving, setSaving] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
+  const [cancelSub, setCancelSub] = useState(true);
+  const [deleting, setDeleting] = useState(false);
+  const navigate = useNavigate();
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteAccount({ data: { cancelSubscription: cancelSub } });
+      await supabase.auth.signOut();
+      toast.success(t("settings.deleted"));
+      navigate({ to: "/auth" });
+    } catch (err) {
+      console.error("delete account error", err);
+      toast.error(t("settings.deleteError"));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
