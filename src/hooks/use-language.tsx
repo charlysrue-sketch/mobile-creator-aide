@@ -126,6 +126,19 @@ const translations: Record<Language, Dict> = {
     "settings.legal": "Legal",
     "settings.terms": "Términos y Condiciones",
     "settings.privacy": "Política de Privacidad",
+    "settings.danger": "Zona de riesgo",
+    "settings.deleteAccount": "Eliminar cuenta",
+    "settings.deleteConfirmTitle": "¿Eliminar tu cuenta?",
+    "settings.deleteConfirmBody":
+      "Todos tus datos serán eliminados permanentemente: perfil, ingresos, gastos, presupuestos y reportes. Esta acción no se puede deshacer.",
+    "settings.deleteSubQuestion": "¿Qué deseas hacer con tu suscripción Premium?",
+    "settings.deleteSubCancel": "Cancelar mi suscripción",
+    "settings.deleteSubKeep": "Continuar con mi suscripción",
+    "settings.deleteCancel": "Cancelar",
+    "settings.deleteConfirm": "Sí, eliminar todo",
+    "settings.deleting": "Eliminando...",
+    "settings.deleted": "Tu cuenta y tus datos fueron eliminados",
+    "settings.deleteError": "No se pudo eliminar la cuenta",
 
     // Transactions list
     "txlist.prev": "Mes anterior",
