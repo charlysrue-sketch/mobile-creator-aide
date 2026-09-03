@@ -200,7 +200,73 @@ function SettingsPage() {
             </p>
           </Link>
         </div>
+
+        <p className="mb-2 mt-6 text-xs font-semibold uppercase tracking-wide text-destructive">
+          {t("settings.danger")}
+        </p>
+        <button
+          onClick={() => setShowDelete(true)}
+          className="flex w-full items-center gap-3 rounded-2xl bg-card p-4 text-left shadow-sm"
+        >
+          <div className="grid h-10 w-10 place-items-center rounded-full bg-destructive/10 text-destructive">
+            <Trash2 className="h-5 w-5" />
+          </div>
+          <p className="text-sm font-semibold text-destructive">{t("settings.deleteAccount")}</p>
+        </button>
       </main>
+
+      {showDelete ? (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4">
+          <div className="w-full max-w-sm rounded-2xl bg-card p-5 shadow-lg">
+            <h2 className="text-lg font-bold text-foreground">
+              {t("settings.deleteConfirmTitle")}
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t("settings.deleteConfirmBody")}
+            </p>
+
+            <p className="mt-4 text-sm font-medium text-foreground">
+              {t("settings.deleteSubQuestion")}
+            </p>
+            <div className="mt-2 space-y-2">
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="radio"
+                  checked={cancelSub}
+                  onChange={() => setCancelSub(true)}
+                />
+                {t("settings.deleteSubCancel")}
+              </label>
+              <label className="flex items-center gap-2 text-sm text-foreground">
+                <input
+                  type="radio"
+                  checked={!cancelSub}
+                  onChange={() => setCancelSub(false)}
+                />
+                {t("settings.deleteSubKeep")}
+              </label>
+            </div>
+
+            <div className="mt-5 flex gap-3">
+              <button
+                onClick={() => setShowDelete(false)}
+                disabled={deleting}
+                className="flex-1 rounded-xl bg-muted py-3 text-sm font-semibold text-foreground"
+              >
+                {t("settings.deleteCancel")}
+              </button>
+              <button
+                onClick={handleDelete}
+                disabled={deleting}
+                className="flex-1 rounded-xl bg-destructive py-3 text-sm font-semibold text-destructive-foreground disabled:opacity-60"
+              >
+                {deleting ? t("settings.deleting") : t("settings.deleteConfirm")}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
 
       <MobileNav />
     </div>
