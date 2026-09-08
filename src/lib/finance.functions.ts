@@ -73,13 +73,19 @@ export const upsertDailyTransaction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => transactionSchema.parse(input))
   .handler(async ({ data, context }) => {
+    // One entry per category per month: reuse the existing row for that month.
+    const monthStart = `${data.date.slice(0, 7)}-01`;
+    const [my, mm] = data.date.slice(0, 7).split("-").map(Number);
+    const monthEnd = new Date(Date.UTC(my, mm, 0)).toISOString().slice(0, 10);
     const { data: existing, error: selErr } = await context.supabase
       .from("transactions")
       .select("id")
       .eq("user_id", context.userId)
       .eq("category_id", data.category_id)
       .eq("type", data.type)
-      .eq("date", data.date)
+      .gte("date", monthStart)
+      .lte("date", monthEnd)
+      .order("date", { ascending: true })
       .limit(1)
       .maybeSingle();
     if (selErr) throw selErr;
@@ -89,10 +95,12 @@ export const upsertDailyTransaction = createServerFn({ method: "POST" })
         .update({
           amount: data.amount,
           description: data.description,
+          date: data.date,
         })
         .eq("id", existing.id)
         .eq("user_id", context.userId);
       if (error) throw error;
+
     } else {
       const { error } = await context.supabase.from("transactions").insert({
         user_id: context.userId,
