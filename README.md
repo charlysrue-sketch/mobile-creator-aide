@@ -1,26 +1,48 @@
 # Cresia
 
-puedes ayudarme a haver una app movil?
+Cresia is a personal finance web app (PWA) that helps you see where your money goes.
 
-This project was built with [Lovable](https://lovable.dev).
+Live app: https://moneyflowhq.life
 
-**Live app**: https://mobile-creator-aide.lovable.app
+## What it does
 
-## Build with Lovable
+- Track income and expenses by category
+- Set monthly budgets
+- See your balance at a glance
+- Sign up with email and password — your data is yours, per account
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/ca855f4b-592a-453a-94f2-eb6219d86002).
+## Tech
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+- Frontend: Vite + TypeScript (built with Lovable)
+- Backend: Supabase (auth + database)
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
+# Step 1: Clone the repository.
+git clone https://github.com/charlysrue-sketch/mobile-creator-aide.git
+
+# Step 2: Navigate to the project directory.
+cd mobile-creator-aide
+
+# Step 3: Install the necessary dependencies.
 npm i
+
+# Step 4: Start the development server.
 npm run dev
 ```
+
+Set these environment variables (Supabase project URL and publishable key):
+
+- `VITE_SUPABASE_URL`
+- `VITE_SUPABASE_PUBLISHABLE_KEY`
+
+## Status
+
+Early-stage project under active development. Features and pricing are not final.
+
+## License
+
+MIT
