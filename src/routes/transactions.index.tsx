@@ -5,6 +5,7 @@ import { useState } from "react";
 import { getTransactions, getCategories, deleteTransaction, updateTransaction } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
+import { VoiceEntryButton } from "@/components/voice-entry";
 import type { Database } from "@/integrations/supabase/types";
 import { useLanguage } from "@/hooks/use-language";
 import { useTrackView } from "@/hooks/use-analytics";
@@ -193,6 +194,8 @@ function TransactionsListPage() {
       >
         <Plus className="h-7 w-7" />
       </Link>
+
+      <VoiceEntryButton />
 
       <MobileNav />
     </div>

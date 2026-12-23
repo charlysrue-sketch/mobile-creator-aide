@@ -5,6 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getTransactions, getCategories } from "@/lib/finance.functions";
 import { formatCurrency } from "@/lib/utils";
 import { MobileNav } from "@/components/mobile-nav";
+import { VoiceEntryButton } from "@/components/voice-entry";
 import { MonthlySpendingLevel } from "@/components/monthly-spending-level";
 import { LogoutButton } from "@/components/logout-button";
 import { supabase } from "@/integrations/supabase/client";
@@ -204,6 +205,8 @@ function DashboardPage() {
       >
         <Plus className="h-7 w-7" />
       </Link>
+
+      <VoiceEntryButton />
 
       <MobileNav />
     </div>

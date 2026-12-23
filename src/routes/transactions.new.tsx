@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, useEffect, useCallback, useRef } from "react";
-import { ArrowLeft, DollarSign, Plus, X } from "lucide-react";
+import { ArrowLeft, DollarSign, Mic, Plus, X } from "lucide-react";
 import { z } from "zod";
 import { track } from "@/hooks/use-analytics";
 import { upsertDailyTransaction, getCategories, getDraft, saveDraft } from "@/lib/finance.functions";
@@ -12,7 +12,17 @@ import { getExpenseIcon } from "@/lib/expense-icons";
 export const Route = createFileRoute("/transactions/new")({
   component: NewTransactionPage,
   validateSearch: (search: Record<string, unknown>) =>
-    z.object({ cat: z.string().optional() }).parse(search),
+    z
+      .object({
+        cat: z.string().optional(),
+        // Voice entry pre-fill: transcript, amount, type, category, description.
+        vt: z.string().optional(),
+        va: z.string().optional(),
+        vk: z.string().optional(),
+        vc: z.string().optional(),
+        vd: z.string().optional(),
+      })
+      .parse(search),
 });
 
 type IncomeFrequency = "weekly" | "biweekly" | "monthly";
@@ -23,6 +33,24 @@ const FREQUENCIES: { value: IncomeFrequency; labelKey: string; multiplier: numbe
 ];
 
 const GROUP_ORDER = ["group.essentials", "group.lifestyle", "group.financial"];
+
+type VoiceInfo = {
+  transcript: string;
+  amount: number;
+  type: "income" | "expense";
+  category: string | null;
+  description: string;
+  undo: { kind: "income"; prev: string } | { kind: "expense"; name: string; value: string } | null;
+};
+
+// Put an amount in the first empty row of a category, or in a new row.
+function withAmountRow(rows: string[] | undefined, value: string): string[] {
+  const arr = [...(rows ?? [])];
+  const empty = arr.findIndex((r) => r === "");
+  if (empty >= 0) arr[empty] = value;
+  else arr.push(value);
+  return arr;
+}
 
 type ExpenseCategory = { id: string; name: string; group_key: string | null; sort_order: number };
 
@@ -170,6 +198,8 @@ function NewTransactionPage() {
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const search = Route.useSearch();
+  const [voiceInfo, setVoiceInfo] = useState<VoiceInfo | null>(null);
+  const [pendingVoiceAmount, setPendingVoiceAmount] = useState<string | null>(null);
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
@@ -186,6 +216,17 @@ function NewTransactionPage() {
   const selectedItems = expenseItems.filter((name) => expenses[name] !== undefined);
 
   function toggleItem(name: string) {
+    if (pendingVoiceAmount !== null) {
+      // A spoken expense is waiting for its category: put the amount there.
+      const value = pendingVoiceAmount;
+      setExpenses((prev) => ({ ...prev, [name]: withAmountRow(prev[name], value) }));
+      setPendingVoiceAmount(null);
+      setVoiceInfo((v) =>
+        v ? { ...v, category: name, undo: { kind: "expense", name, value } } : v,
+      );
+      setPickerOpen(false);
+      return;
+    }
     setExpenses((prev) => {
       const next = { ...prev };
       if (next[name] !== undefined) delete next[name];
@@ -244,6 +285,60 @@ function NewTransactionPage() {
     setExpenses((prev) => (prev[catFromSearch] !== undefined ? prev : { ...prev, [catFromSearch]: [""] }));
     setPickerOpen(false);
   }, [loaded, catFromSearch, categories, expenseItems, setExpenses]);
+
+  // Pre-fill from voice entry. Only fills the form; the user still has to save.
+  const voiceAppliedRef = useRef(false);
+  useEffect(() => {
+    if (!loaded || !categories || !search.vt || voiceAppliedRef.current) return;
+    const amount = Number(search.va);
+    if (!Number.isFinite(amount) || amount <= 0) return;
+    voiceAppliedRef.current = true;
+    const value = String(amount);
+    const type = search.vk === "income" ? "income" : "expense";
+    const info: VoiceInfo = {
+      transcript: search.vt,
+      amount,
+      type,
+      category: null,
+      description: search.vd ?? "",
+      undo: null,
+    };
+    if (type === "income") {
+      const prevIncome = Number(incomeAmount) || 0;
+      info.undo = { kind: "income", prev: incomeAmount };
+      setIncomeAmount(String(Math.round((prevIncome + amount) * 100) / 100));
+    } else if (search.vc && expenseItems.includes(search.vc)) {
+      const name = search.vc;
+      info.category = name;
+      info.undo = { kind: "expense", name, value };
+      setExpenses((prev) => ({ ...prev, [name]: withAmountRow(prev[name], value) }));
+    } else {
+      setPendingVoiceAmount(value);
+      setPickerOpen(true);
+    }
+    setVoiceInfo(info);
+    void navigate({ to: "/transactions/new", search: {}, replace: true });
+  }, [loaded, categories, search, expenseItems, incomeAmount, setIncomeAmount, setExpenses, navigate]);
+
+  function discardVoice() {
+    const undo = voiceInfo?.undo;
+    if (undo?.kind === "income") {
+      setIncomeAmount(undo.prev);
+    } else if (undo?.kind === "expense") {
+      setExpenses((prev) => {
+        const arr = [...(prev[undo.name] ?? [])];
+        const i = arr.lastIndexOf(undo.value);
+        if (i < 0) return prev;
+        arr.splice(i, 1);
+        const next = { ...prev };
+        if (arr.length) next[undo.name] = arr;
+        else delete next[undo.name];
+        return next;
+      });
+    }
+    setPendingVoiceAmount(null);
+    setVoiceInfo(null);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -334,6 +429,66 @@ function NewTransactionPage() {
         </button>
 
         <form onSubmit={handleSubmit} className="py-4">
+          {voiceInfo && (
+            <section className="mb-4 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground">
+                    <Mic className="h-4 w-4" />
+                  </span>
+                  {t("voice.bannerTitle")}
+                </h2>
+                <button
+                  type="button"
+                  onClick={discardVoice}
+                  className="rounded-lg px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted"
+                >
+                  {t("voice.discard")}
+                </button>
+              </div>
+              <p className="mt-3 text-sm text-foreground">
+                <span className="font-medium">{t("voice.youSaid")}:</span> “{voiceInfo.transcript}”
+              </p>
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t("voice.type")}</dt>
+                  <dd className={`font-medium ${voiceInfo.type === "income" ? "text-income" : "text-expense"}`}>
+                    {t(voiceInfo.type === "income" ? "voice.typeIncome" : "voice.typeExpense")}
+                  </dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t("voice.amount")}</dt>
+                  <dd className="font-medium text-foreground">${voiceInfo.amount.toFixed(2)}</dd>
+                </div>
+                {voiceInfo.type === "expense" && (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{t("voice.category")}</dt>
+                    <dd className="font-medium text-foreground">
+                      {voiceInfo.category ? (
+                        t(`expense.${voiceInfo.category}`)
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setPickerOpen(true)}
+                          className="text-left font-semibold text-primary underline"
+                        >
+                          {t("voice.chooseCategory")}
+                        </button>
+                      )}
+                    </dd>
+                  </div>
+                )}
+                {voiceInfo.description && (
+                  <div>
+                    <dt className="text-xs text-muted-foreground">{t("voice.note")}</dt>
+                    <dd className="font-medium text-foreground">{voiceInfo.description}</dd>
+                  </div>
+                )}
+              </dl>
+              <p className="mt-3 text-xs text-muted-foreground">{t("voice.review")}</p>
+            </section>
+          )}
+
           <section className="rounded-2xl bg-card p-4 shadow-sm">
             <h2 className="text-base font-semibold text-foreground">{t("tx.income")}</h2>
 
@@ -468,7 +623,9 @@ function NewTransactionPage() {
           {pickerOpen && (
             <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
               <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl sm:rounded-3xl">
-                <h3 className="text-base font-semibold text-foreground">{t("tx.pickTitle")}</h3>
+                <h3 className="text-base font-semibold text-foreground">
+                  {pendingVoiceAmount !== null ? t("voice.chooseCategory") : t("tx.pickTitle")}
+                </h3>
                 <div className="mt-4 space-y-5">
                   {expenseGroups.map((group) => (
                     <div key={group.key}>

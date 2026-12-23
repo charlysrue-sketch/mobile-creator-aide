@@ -153,6 +153,30 @@ const translations: Record<Language, Dict> = {
     "txlist.addMore": "Agregar otro en esta categoría",
     "txlist.removeRow": "Quitar esta fila",
 
+    // Voice entry
+    "voice.start": "Agregar por voz",
+    "voice.listening": "Escuchando…",
+    "voice.hint": "Di algo como “gasté 40 dólares en supermercado”",
+    "voice.cancel": "Cancelar",
+    "voice.retry": "Intentar de nuevo",
+    "voice.manual": "Escribirlo manualmente",
+    "voice.youSaid": "Dijiste",
+    "voice.errNoAmount": "No pude encontrar un monto. Inténtalo de nuevo o escríbelo manualmente.",
+    "voice.errPermission": "No hay permiso para usar el micrófono. Actívalo en tu navegador e inténtalo de nuevo.",
+    "voice.errNoSpeech": "No te escuché. Inténtalo de nuevo.",
+    "voice.errNoMic": "No se encontró un micrófono en este dispositivo.",
+    "voice.errGeneric": "No se pudo usar la voz. Inténtalo de nuevo o escríbelo manualmente.",
+    "voice.bannerTitle": "Entrada por voz",
+    "voice.review": "Revisa los datos y toca Guardar. Aún no se ha guardado nada.",
+    "voice.type": "Tipo",
+    "voice.typeExpense": "Gasto",
+    "voice.typeIncome": "Ingreso",
+    "voice.amount": "Monto",
+    "voice.category": "Categoría",
+    "voice.note": "Nota",
+    "voice.chooseCategory": "Elige una categoría para este gasto",
+    "voice.discard": "Descartar",
+
     // New transaction
     "tx.back": "Volver",
     "tx.income": "Ingreso",
@@ -379,6 +403,30 @@ const translations: Record<Language, Dict> = {
     "txlist.addMore": "Add another in this category",
     "txlist.removeRow": "Remove this row",
 
+    // Voice entry
+    "voice.start": "Add by voice",
+    "voice.listening": "Listening…",
+    "voice.hint": "Say something like “I spent 25 on food”",
+    "voice.cancel": "Cancel",
+    "voice.retry": "Try again",
+    "voice.manual": "Type it manually",
+    "voice.youSaid": "You said",
+    "voice.errNoAmount": "I couldn't find an amount. Try again or type it manually.",
+    "voice.errPermission": "Microphone access is blocked. Allow it in your browser and try again.",
+    "voice.errNoSpeech": "I didn't hear anything. Please try again.",
+    "voice.errNoMic": "No microphone was found on this device.",
+    "voice.errGeneric": "Voice entry didn't work. Try again or type it manually.",
+    "voice.bannerTitle": "Voice entry",
+    "voice.review": "Review the details and tap Save. Nothing has been saved yet.",
+    "voice.type": "Type",
+    "voice.typeExpense": "Expense",
+    "voice.typeIncome": "Income",
+    "voice.amount": "Amount",
+    "voice.category": "Category",
+    "voice.note": "Note",
+    "voice.chooseCategory": "Choose a category for this expense",
+    "voice.discard": "Discard",
+
     "tx.back": "Back",
     "tx.income": "Income",
     "tx.frequency": "Frequency",
@@ -546,6 +594,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
+}
+
+export function translateIn(lang: Language, key: string): string {
+  return translations[lang][key] ?? key;
 }
 
 export function useLanguage(): LanguageContextValue {
