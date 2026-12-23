@@ -18,21 +18,22 @@ export type Database = {
         Row: {
           created_at: string
           event_name: string
-          event_properties: Json
+          event_properties: NonNullable<Json>
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_name: string
-          event_properties?: Json
+          event_properties?: NonNullable<Json>
           id?: string
           user_id: string
         }
         Update: {
           created_at?: string
           event_name?: string
-          event_properties?: Json
+          event_properties?: NonNullable<Json>
           id?: string
           user_id?: string
         }
@@ -49,6 +50,7 @@ export type Database = {
           sort_order: number
           type: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -81,6 +83,7 @@ export type Database = {
           user_id: string
           year_month: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id: string
@@ -122,6 +125,7 @@ export type Database = {
           user_id: string
           year_month: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           debts?: number
@@ -156,6 +160,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -175,23 +180,24 @@ export type Database = {
       transaction_drafts: {
         Row: {
           created_at: string
-          expenses: Json
+          expenses: NonNullable<Json>
           frequency: string
           id: string
           income_amount: number
-          saved_expenses: Json
+          saved_expenses: NonNullable<Json>
           saved_income_amount: number
           updated_at: string
           user_id: string
           year_month: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          expenses?: Json
+          expenses?: NonNullable<Json>
           frequency?: string
           id?: string
           income_amount?: number
-          saved_expenses?: Json
+          saved_expenses?: NonNullable<Json>
           saved_income_amount?: number
           updated_at?: string
           user_id: string
@@ -199,11 +205,11 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          expenses?: Json
+          expenses?: NonNullable<Json>
           frequency?: string
           id?: string
           income_amount?: number
-          saved_expenses?: Json
+          saved_expenses?: NonNullable<Json>
           saved_income_amount?: number
           updated_at?: string
           user_id?: string
@@ -223,6 +229,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id: string
@@ -262,6 +269,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -304,7 +312,7 @@ export type Database = {
         }[]
       }
       admin_analytics_funnel: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           step: string
           step_order: number
@@ -316,7 +324,7 @@ export type Database = {
         Returns: Json
       }
       admin_analytics_retention: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cohort: string
           d1: number
