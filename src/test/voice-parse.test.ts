@@ -74,3 +74,21 @@ describe("parseVoiceTransaction", () => {
     });
   });
 });
+
+
+describe("more spoken amounts and categories", () => {
+  it("reads spoken decimals", () => {
+    expect(parseVoiceTransaction("gasté cuarenta punto cinco en comida", "es", cats).amount).toBe(40.5);
+    expect(parseVoiceTransaction("I paid twenty dollars and fifty cents for food", "en", cats).amount).toBe(20.5);
+  });
+  it("matches the user's income category, not an expense category", () => {
+    expect(parseVoiceTransaction("recibí 500 de salario", "es", [
+      ...cats, { name: "Salario", type: "income", labels: ["Salary"] },
+    ])).toMatchObject({ category: "Salario", type: "income", amount: 500 });
+  });
+  it("does not choose a category absent from the user's list", () => {
+    expect(parseVoiceTransaction("gasté 20 en supermercado", "es", [
+      { name: "Transporte", labels: ["Transportation"] },
+    ]).category).toBeNull();
+  });
+});

@@ -10,6 +10,14 @@ import { useLanguage } from "@/hooks/use-language";
 import { getExpenseIcon } from "@/lib/expense-icons";
 
 export const Route = createFileRoute("/transactions/new")({
+  head: () => ({ meta: [
+    { title: "Cresia — Add transaction" },
+    { name: "description", content: "Enter and review income and expenses, by typing or voice, before saving in Cresia." },
+    { property: "og:title", content: "Cresia — Add transaction" },
+    { property: "og:description", content: "Enter and review income and expenses, by typing or voice, before saving in Cresia." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: NewTransactionPage,
   validateSearch: (search: Record<string, unknown>) =>
     z
@@ -36,11 +44,10 @@ const GROUP_ORDER = ["group.essentials", "group.lifestyle", "group.financial"];
 
 type VoiceInfo = {
   transcript: string;
-  amount: number;
+  amount: string;
   type: "income" | "expense";
   category: string | null;
   description: string;
-  undo: { kind: "income"; prev: string } | { kind: "expense"; name: string; value: string } | null;
 };
 
 // Put an amount in the first empty row of a category, or in a new row.
@@ -74,7 +81,7 @@ function buildExpenseGroups(cats: ExpenseCategory[]) {
   }));
 }
 
-function useTransactionDraft() {
+function useTransactionDraft(pauseAutosave: boolean) {
   const currentMonth = `${new Date().getFullYear()}-${String(new Date().getMonth() + 1).padStart(2, "0")}`;
   const [incomeAmount, setIncomeAmount] = useState("");
   const [expenses, setExpensesState] = useState<Record<string, string[]>>({});
@@ -127,7 +134,7 @@ function useTransactionDraft() {
 
   // Debounced save to DB whenever state changes (after initial load)
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || pauseAutosave) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       saveDraft({
@@ -144,7 +151,7 @@ function useTransactionDraft() {
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
     };
-  }, [incomeAmount, expenses, frequency, loaded, currentMonth]);
+  }, [incomeAmount, expenses, frequency, loaded, currentMonth, pauseAutosave]);
 
   const setExpenses = useCallback(
     (
@@ -181,6 +188,8 @@ function NewTransactionPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { t } = useLanguage();
+  const search = Route.useSearch();
+  const [voiceInfo, setVoiceInfo] = useState<VoiceInfo | null>(null);
   const {
     incomeAmount,
     setIncomeAmount,
@@ -193,13 +202,10 @@ function NewTransactionPage() {
     currentMonth,
     loaded,
     markSaved,
-  } = useTransactionDraft();
+  } = useTransactionDraft(Boolean(search.vt) || voiceInfo !== null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const search = Route.useSearch();
-  const [voiceInfo, setVoiceInfo] = useState<VoiceInfo | null>(null);
-  const [pendingVoiceAmount, setPendingVoiceAmount] = useState<string | null>(null);
 
   const { data: categories } = useQuery({
     queryKey: ["categories"],
@@ -208,7 +214,10 @@ function NewTransactionPage() {
 
   const incomeCategories = (categories ?? []).filter((c) => c.type === "income");
   const expenseCategories = (categories ?? []).filter((c) => c.type === "expense");
-  const incomeCategoryId = incomeCategories[0]?.id ?? "";
+  const incomeCategoryId =
+    (voiceInfo?.type === "income"
+      ? incomeCategories.find((c) => c.name === voiceInfo.category)?.id
+      : undefined) ?? incomeCategories[0]?.id ?? "";
 
   const expenseGroups = buildExpenseGroups(expenseCategories as ExpenseCategory[]);
   const expenseItems: string[] = expenseGroups.flatMap((g) => g.items);
@@ -216,17 +225,6 @@ function NewTransactionPage() {
   const selectedItems = expenseItems.filter((name) => expenses[name] !== undefined);
 
   function toggleItem(name: string) {
-    if (pendingVoiceAmount !== null) {
-      // A spoken expense is waiting for its category: put the amount there.
-      const value = pendingVoiceAmount;
-      setExpenses((prev) => ({ ...prev, [name]: withAmountRow(prev[name], value) }));
-      setPendingVoiceAmount(null);
-      setVoiceInfo((v) =>
-        v ? { ...v, category: name, undo: { kind: "expense", name, value } } : v,
-      );
-      setPickerOpen(false);
-      return;
-    }
     setExpenses((prev) => {
       const next = { ...prev };
       if (next[name] !== undefined) delete next[name];
@@ -260,13 +258,22 @@ function NewTransactionPage() {
     });
   }
 
-  const currentIncome = Number(incomeAmount) || 0;
+  // Spoken values stay in React state, not the auto-saved draft, until Save.
+  const spokenAmount = Number(voiceInfo?.amount) || 0;
+  const effectiveExpenses = { ...expenses };
+  if (voiceInfo?.type === "expense" && voiceInfo.category && spokenAmount > 0) {
+    effectiveExpenses[voiceInfo.category] = withAmountRow(
+      expenses[voiceInfo.category], String(spokenAmount),
+    );
+  }
+  const currentIncome = (Number(incomeAmount) || 0) +
+    (voiceInfo?.type === "income" ? spokenAmount : 0);
   const hasIncome = currentIncome > 0;
   const showIncomeSuggestion = currentIncome > 0;
 
   const expenseEntries = expenseItems
     .map((name) => {
-      const rows = (expenses[name] ?? []).map((v) => Number(v) || 0);
+      const rows = (effectiveExpenses[name] ?? []).map((v) => Number(v) || 0);
       const current = rows.reduce((s, n) => s + n, 0);
       return { name, amount: current };
     })
@@ -286,62 +293,36 @@ function NewTransactionPage() {
     setPickerOpen(false);
   }, [loaded, catFromSearch, categories, expenseItems, setExpenses]);
 
-  // Pre-fill from voice entry. Only fills the form; the user still has to save.
+  // Pre-fill the editable review fields in this form; no writes occur here.
   const voiceAppliedRef = useRef(false);
   useEffect(() => {
     if (!loaded || !categories || !search.vt || voiceAppliedRef.current) return;
-    const amount = Number(search.va);
-    if (!Number.isFinite(amount) || amount <= 0) return;
     voiceAppliedRef.current = true;
-    const value = String(amount);
+    const amount = Number(search.va);
     const type = search.vk === "income" ? "income" : "expense";
-    const info: VoiceInfo = {
+    const available = type === "income" ? incomeCategories : expenseCategories.filter((c) => c.group_key);
+    const category = available.find((c) => c.name === search.vc)?.name ??
+      (type === "income" ? incomeCategories[0]?.name ?? null : null);
+    setVoiceInfo({
       transcript: search.vt,
-      amount,
+      amount: Number.isFinite(amount) && amount > 0 ? String(amount) : "",
       type,
-      category: null,
-      description: search.vd ?? "",
-      undo: null,
-    };
-    if (type === "income") {
-      const prevIncome = Number(incomeAmount) || 0;
-      info.undo = { kind: "income", prev: incomeAmount };
-      setIncomeAmount(String(Math.round((prevIncome + amount) * 100) / 100));
-    } else if (search.vc && expenseItems.includes(search.vc)) {
-      const name = search.vc;
-      info.category = name;
-      info.undo = { kind: "expense", name, value };
-      setExpenses((prev) => ({ ...prev, [name]: withAmountRow(prev[name], value) }));
-    } else {
-      setPendingVoiceAmount(value);
-      setPickerOpen(true);
-    }
-    setVoiceInfo(info);
+      category,
+      description: search.vd?.slice(0, 200) ?? "",
+    });
     void navigate({ to: "/transactions/new", search: {}, replace: true });
-  }, [loaded, categories, search, expenseItems, incomeAmount, setIncomeAmount, setExpenses, navigate]);
+  }, [loaded, categories, search, incomeCategories, expenseCategories, navigate]);
 
   function discardVoice() {
-    const undo = voiceInfo?.undo;
-    if (undo?.kind === "income") {
-      setIncomeAmount(undo.prev);
-    } else if (undo?.kind === "expense") {
-      setExpenses((prev) => {
-        const arr = [...(prev[undo.name] ?? [])];
-        const i = arr.lastIndexOf(undo.value);
-        if (i < 0) return prev;
-        arr.splice(i, 1);
-        const next = { ...prev };
-        if (arr.length) next[undo.name] = arr;
-        else delete next[undo.name];
-        return next;
-      });
-    }
-    setPendingVoiceAmount(null);
     setVoiceInfo(null);
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (voiceInfo && (!Number.isFinite(spokenAmount) || spokenAmount <= 0 || !voiceInfo.category)) {
+      setError(t(!voiceInfo.category ? "voice.chooseCategory" : "tx.errNoAmount"));
+      return;
+    }
     if (!hasIncome && !hasExpense) {
       setError(t("tx.errNoAmount"));
       return;
@@ -365,7 +346,7 @@ function NewTransactionPage() {
             category_id: incomeCategoryId,
             type: "income",
             amount: currentIncome,
-            description: t("tx.income"),
+            description: voiceInfo?.type === "income" ? voiceInfo.description || t("tx.income") : t("tx.income"),
             date: today,
           },
         });
@@ -380,7 +361,7 @@ function NewTransactionPage() {
             category_id: cat.id,
             type: "expense",
             amount: entry.amount,
-            description: null,
+            description: voiceInfo?.type === "expense" && voiceInfo.category === entry.name ? voiceInfo.description || null : null,
             date: today,
           },
         });
@@ -388,7 +369,7 @@ function NewTransactionPage() {
       // Persist snapshot of what has now been saved, so we don't duplicate on next submit.
       const newSavedExpenses: Record<string, string> = { ...savedExpenses };
       for (const name of expenseItems) {
-        const rows = (expenses[name] ?? []).map((v) => Number(v) || 0);
+        const rows = (effectiveExpenses[name] ?? []).map((v) => Number(v) || 0);
         const current = rows.reduce((s, n) => s + n, 0);
         if (current > 0) newSavedExpenses[name] = String(current);
       }
@@ -398,7 +379,7 @@ function NewTransactionPage() {
         data: {
           income_amount: currentIncome,
           frequency,
-          expenses,
+          expenses: effectiveExpenses,
           year_month: currentMonth,
           saved_income_amount: newSavedIncome,
           saved_expenses: newSavedExpenses,
@@ -430,7 +411,7 @@ function NewTransactionPage() {
 
         <form onSubmit={handleSubmit} className="py-4">
           {voiceInfo && (
-            <section className="mb-4 rounded-2xl border border-primary/30 bg-primary/5 p-4">
+            <section aria-label={t("voice.bannerTitle")} className="mb-4 rounded-2xl border border-primary/30 bg-primary/5 p-4">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
                   <span className="grid h-7 w-7 place-items-center rounded-full bg-primary text-primary-foreground">
@@ -449,42 +430,56 @@ function NewTransactionPage() {
               <p className="mt-3 text-sm text-foreground">
                 <span className="font-medium">{t("voice.youSaid")}:</span> “{voiceInfo.transcript}”
               </p>
-              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-sm">
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t("voice.type")}</dt>
-                  <dd className={`font-medium ${voiceInfo.type === "income" ? "text-income" : "text-expense"}`}>
-                    {t(voiceInfo.type === "income" ? "voice.typeIncome" : "voice.typeExpense")}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-muted-foreground">{t("voice.amount")}</dt>
-                  <dd className="font-medium text-foreground">${voiceInfo.amount.toFixed(2)}</dd>
-                </div>
-                {voiceInfo.type === "expense" && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">{t("voice.category")}</dt>
-                    <dd className="font-medium text-foreground">
-                      {voiceInfo.category ? (
-                        t(`expense.${voiceInfo.category}`)
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setPickerOpen(true)}
-                          className="text-left font-semibold text-primary underline"
-                        >
-                          {t("voice.chooseCategory")}
-                        </button>
-                      )}
-                    </dd>
-                  </div>
-                )}
-                {voiceInfo.description && (
-                  <div>
-                    <dt className="text-xs text-muted-foreground">{t("voice.note")}</dt>
-                    <dd className="font-medium text-foreground">{voiceInfo.description}</dd>
-                  </div>
-                )}
-              </dl>
+              <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
+                <label>
+                  <span className="text-xs text-muted-foreground">{t("voice.type")}</span>
+                  <select
+                    value={voiceInfo.type}
+                    onChange={(e) => setVoiceInfo({ ...voiceInfo,
+                      type: e.target.value === "income" ? "income" : "expense",
+                      category: e.target.value === "income" ? incomeCategories[0]?.name ?? null : null,
+                    })}
+                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-foreground"
+                  >
+                    <option value="expense">{t("voice.typeExpense")}</option>
+                    <option value="income">{t("voice.typeIncome")}</option>
+                  </select>
+                </label>
+                <label>
+                  <span className="text-xs text-muted-foreground">{t("voice.amount")}</span>
+                  <input
+                    type="number" min="0.01" step="0.01" required
+                    value={voiceInfo.amount}
+                    onChange={(e) => setVoiceInfo({ ...voiceInfo, amount: e.target.value })}
+                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-foreground"
+                  />
+                </label>
+                <label className="col-span-2">
+                  <span className="text-xs text-muted-foreground">{t("voice.category")}</span>
+                  <select
+                    required
+                    value={voiceInfo.category ?? ""}
+                    onChange={(e) => setVoiceInfo({ ...voiceInfo, category: e.target.value || null })}
+                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-foreground"
+                  >
+                    <option value="">{t("voice.chooseCategory")}</option>
+                    {(voiceInfo.type === "income" ? incomeCategories : expenseCategories.filter((c) => c.group_key)).map((c) => (
+                      <option key={c.id} value={c.name}>
+                        {t(`expense.${c.name}`) === `expense.${c.name}` ? c.name : t(`expense.${c.name}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="col-span-2">
+                  <span className="text-xs text-muted-foreground">{t("voice.note")}</span>
+                  <input
+                    type="text" maxLength={200}
+                    value={voiceInfo.description}
+                    onChange={(e) => setVoiceInfo({ ...voiceInfo, description: e.target.value })}
+                    className="mt-1 w-full rounded-xl border border-input bg-card px-3 py-2 text-foreground"
+                  />
+                </label>
+              </div>
               <p className="mt-3 text-xs text-muted-foreground">{t("voice.review")}</p>
             </section>
           )}
@@ -623,9 +618,7 @@ function NewTransactionPage() {
           {pickerOpen && (
             <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4">
               <div className="max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-card p-5 shadow-xl sm:rounded-3xl">
-                <h3 className="text-base font-semibold text-foreground">
-                  {pendingVoiceAmount !== null ? t("voice.chooseCategory") : t("tx.pickTitle")}
-                </h3>
+                <h3 className="text-base font-semibold text-foreground">{t("tx.pickTitle")}</h3>
                 <div className="mt-4 space-y-5">
                   {expenseGroups.map((group) => (
                     <div key={group.key}>
@@ -676,7 +669,7 @@ function NewTransactionPage() {
 
           {(hasIncome || hasExpense) && (
             (() => {
-              const raw = Number(incomeAmount) || 0;
+              const raw = currentIncome;
               const multiplier = FREQUENCIES.find((f) => f.value === frequency)?.multiplier ?? 1;
               const income = raw * multiplier;
               const savings = income * 0.1;
@@ -725,7 +718,7 @@ function NewTransactionPage() {
 
           <button
             type="submit"
-            disabled={saving || (!hasIncome && !hasExpense)}
+            disabled={saving || !loaded || (!hasIncome && !hasExpense) || Boolean(voiceInfo && (spokenAmount <= 0 || !voiceInfo.category))}
             className="mt-6 w-full rounded-xl bg-primary py-3.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
           >
             {saving ? t("tx.saving") : t("tx.save")}

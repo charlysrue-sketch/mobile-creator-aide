@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Mic, X } from "lucide-react";
+import { Dialog, DialogPortal, DialogOverlay, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Content as DialogPrimitiveContent } from "@radix-ui/react-dialog";
 import { getCategories } from "@/lib/finance.functions";
 import { translateIn, useLanguage } from "@/hooks/use-language";
 import { parseVoiceTransaction, type VoiceCategory } from "@/lib/voice-parse";
@@ -67,9 +69,10 @@ export function VoiceEntryButton() {
 
   function voiceCategories(): VoiceCategory[] {
     return (categories ?? [])
-      .filter((c) => c.type === "expense" && Boolean(c.group_key))
+      .filter((c) => c.type === "income" || Boolean(c.group_key))
       .map((c) => ({
         name: c.name,
+        type: c.type === "income" ? "income" : "expense",
         labels: [translateIn("es", `expense.${c.name}`), translateIn("en", `expense.${c.name}`)].filter(
           (l) => !l.startsWith("expense."),
         ),
@@ -182,18 +185,18 @@ export function VoiceEntryButton() {
         <Mic className="h-6 w-6" />
       </button>
 
-      {phase.kind !== "idle" && (
-        <div
-          className="fixed inset-0 z-[70] flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t("voice.start")}
-        >
-          <div className="safe-bottom w-full max-w-md rounded-t-3xl bg-card p-6 text-center shadow-xl sm:rounded-3xl">
+      <Dialog open={phase.kind !== "idle"} onOpenChange={(open) => { if (!open) cancel(); }}>
+        <DialogPortal>
+          <DialogOverlay className="z-[70] bg-black/50" />
+          <DialogPrimitiveContent
+            className="fixed bottom-0 left-1/2 z-[71] w-full max-w-md -translate-x-1/2 rounded-t-3xl bg-card p-6 text-center shadow-xl sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-3xl"
+          >
+            <DialogTitle className="sr-only">{t("voice.start")}</DialogTitle>
+            <DialogDescription className="sr-only">{t("voice.hint")}</DialogDescription>
             {phase.kind === "listening" ? (
               <>
                 <div className="relative mx-auto grid h-20 w-20 place-items-center">
-                  <span className="absolute inset-0 animate-ping rounded-full bg-primary/30" />
+                  <span className="absolute inset-0 motion-safe:animate-ping rounded-full bg-primary/30" />
                   <span className="relative grid h-20 w-20 place-items-center rounded-full bg-primary text-primary-foreground">
                     <Mic className="h-9 w-9" />
                   </span>
@@ -212,7 +215,7 @@ export function VoiceEntryButton() {
                   {t("voice.cancel")}
                 </button>
               </>
-            ) : (
+            ) : phase.kind === "error" ? (
               <>
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-warning/15 text-warning-foreground">
                   <Mic className="h-7 w-7" />
@@ -237,7 +240,9 @@ export function VoiceEntryButton() {
                   type="button"
                   onClick={() => {
                     cancel();
-                    void navigate({ to: "/transactions/new" });
+                    void navigate({ to: "/transactions/new", search: {
+                      ...(phase.transcript ? { vt: phase.transcript, vk: parseVoiceTransaction(phase.transcript, language, voiceCategories()).type } : {}),
+                    } });
                   }}
                   className="mt-2 w-full rounded-xl bg-muted py-3 text-sm font-semibold text-foreground"
                 >
@@ -252,10 +257,10 @@ export function VoiceEntryButton() {
                   {t("voice.cancel")}
                 </button>
               </>
-            )}
-          </div>
-        </div>
-      )}
+            ) : null}
+          </DialogPrimitiveContent>
+        </DialogPortal>
+      </Dialog>
     </>
   );
 }

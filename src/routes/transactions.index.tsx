@@ -11,6 +11,14 @@ import { useLanguage } from "@/hooks/use-language";
 import { useTrackView } from "@/hooks/use-analytics";
 
 export const Route = createFileRoute("/transactions/")({
+  head: () => ({ meta: [
+    { title: "Cresia — Activity" },
+    { name: "description", content: "Review and manage your monthly income and expenses in Cresia." },
+    { property: "og:title", content: "Cresia — Activity" },
+    { property: "og:description", content: "Review and manage your monthly income and expenses in Cresia." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   component: TransactionsListPage,
 });
 

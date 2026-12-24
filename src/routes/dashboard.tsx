@@ -16,6 +16,14 @@ import { getExpenseIcon } from "@/lib/expense-icons";
 import type { LucideIcon } from "lucide-react";
 
 export const Route = createFileRoute("/dashboard")({
+  head: () => ({ meta: [
+    { title: "Cresia — Dashboard" },
+    { name: "description", content: "Your monthly balance, spending and recent activity in Cresia." },
+    { property: "og:title", content: "Cresia — Dashboard" },
+    { property: "og:description", content: "Your monthly balance, spending and recent activity in Cresia." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+  ] }),
   ssr: false,
   beforeLoad: async () => {
     const { data, error } = await supabase.auth.getUser();

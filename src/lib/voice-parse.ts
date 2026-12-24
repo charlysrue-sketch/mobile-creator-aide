@@ -2,7 +2,7 @@
 // pieces the transaction form needs. Pure functions: no browser APIs here.
 
 export type VoiceLang = "es" | "en";
-export type VoiceCategory = { name: string; labels: string[] };
+export type VoiceCategory = { name: string; labels: string[]; type?: "expense" | "income" };
 export type ParsedVoice = {
   amount: number | null;
   type: "expense" | "income";
@@ -68,6 +68,9 @@ const STOPWORDS = new Set([
 
 // Everyday words that point to one of the app's default categories.
 const SYNONYMS: Record<string, { all: string[]; es?: string[]; en?: string[] }> = {
+  Salario: { all: ["salario", "sueldo", "salary", "paycheck", "wages"] },
+  Regalos: { all: ["regalo", "gift"] },
+  Inversiones: { all: ["inversion", "dividendos", "investment", "dividends"] },
   "Alimentación": {
     all: ["supermercado", "mercado", "super", "comida", "alimentos", "despensa", "viveres",
       "groceries", "grocery", "supermarket", "food"],
@@ -267,6 +270,16 @@ export function parseVoiceTransaction(
     amount = run.value;
     for (let i = run.start; i < run.end; i++) used.add(i);
     let k = run.end;
+    const decimalWord = tokens[k]?.norm ?? "";
+    if (["punto", "coma", "point"].includes(decimalWord)) {
+      const fractionRun = findRuns(tokens, lang).find((r) => r.start === k + 1);
+      if (fractionRun && Number.isInteger(fractionRun.value) && fractionRun.value < 100) {
+        const digits = String(fractionRun.value);
+        amount += fractionRun.value / (10 ** digits.length);
+        for (let i = k; i < fractionRun.end; i++) used.add(i);
+        k = fractionRun.end;
+      }
+    }
     if (CURRENCY.has(tokens[k]?.norm ?? "")) k++;
     const connector = tokens[k]?.norm ?? "";
     if (connector === "con" || connector === "y" || connector === "and" || connector === "with") {
@@ -301,7 +314,9 @@ export function parseVoiceTransaction(
     }
   }
 
-  const category = type === "expense" ? matchCategory(normText, categories, lang) : null;
+  const category = matchCategory(normText, categories.filter((c) =>
+    type === "income" ? c.type === "income" : c.type !== "income",
+  ), lang);
 
   // Description: whatever is left once the amount, currency and verbs are gone.
   const rest = tokens.filter(
