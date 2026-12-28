@@ -1,0 +1,34 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Cresia: Budget Tracker",
+        "subtitle": "Spending, Bills & Money Help",
+        "description": "Cresia brings your everyday money into one calm, simple place.\n\nSee what is happening with your spending on the home screen, then check the activity tab for a clear view of recent transactions.\n\nSet up budgets to stay on track, and open the assistant tab when you want help with your finances. You can even talk to it using voice input instead of typing.\n\nStay in the loop with notifications, keep your account protected with secure sign-in, and enjoy a clean design with smooth animations and subtle haptic feedback.\n\nDownload Cresia and make managing your money feel easier.",
+        "keywords": [
+          "expense",
+          "finance",
+          "planner",
+          "saving",
+          "income",
+          "cash",
+          "wallet",
+          "assistant",
+          "voice",
+          "personal"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Cresia: Budget Tracker",
+        "shortDescription": "Track spending, build budgets, and get money help from a voice-ready assistant.",
+        "fullDescription": "Cresia is a budget tracker designed to make personal finance feel simple. It gives you a clear home screen, a running activity feed, and tools to plan ahead, all in one app.\n\nStart with the home overview to see how your money is moving. The activity tab lists your recent transactions so you can review spending without digging through menus.\n\nBuilding a budget is quick. Create budgets, follow your progress, and keep your expenses in check as the month goes on. The app helps you stay aware of where your money goes.\n\nNeed a hand? The built-in assistant answers questions about your finances. You can type your request or speak it with voice input, which is handy when you are on the move.\n\nNotifications keep important updates in front of you, and secure sign-in helps protect your account. A polished interface with smooth animations and gentle haptic feedback makes everyday money management more pleasant.\n\nWhether you want to watch expenses, plan a monthly budget, or simply understand your finances better, this app gives you a friendly place to do it. Install it and take a more confident look at your money."
+      }
+    }
+  }
+}
