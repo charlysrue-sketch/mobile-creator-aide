@@ -1,6 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  deleteUserAccount,
+  findCustomerId,
+  getReportsAccessFor,
+  stripeRequest,
+} from "./billing.server";
 
 export const PREMIUM_PRICE_ID = "price_1U3mFTPIQfefEmfcow1qaqKk";
 export const PREMIUM_PRODUCT_ID = "prod_V3u3ZVR3egXLr6";
@@ -9,42 +15,12 @@ function form(params: Record<string, string>) {
   return new URLSearchParams(params).toString();
 }
 
-async function stripeRequest<T>(
-  path: string,
-  init?: { method?: string; body?: string },
-): Promise<T> {
-  const key = process.env["STRIPE_SECRET_KEY"];
-  if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
-    method: init?.method ?? "GET",
-    headers: {
-      Authorization: `Bearer ${key}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-      "Stripe-Version": "2025-08-27.basil",
-    },
-    ...(init?.body ? { body: init.body } : {}),
-  });
-  const text = await res.text();
-  if (!res.ok) {
-    console.error(`[stripe] ${path} failed [${res.status}]: ${text}`);
-    throw new Error(`Stripe request failed [${res.status}]: ${text}`);
-  }
-  return JSON.parse(text) as T;
-}
-
 function getOrigin() {
   const request = getRequest();
   const origin = request?.headers.get("origin");
   if (origin) return origin;
   if (request?.url) return new URL(request.url).origin;
   return "http://localhost:8080";
-}
-
-async function findCustomerId(email: string): Promise<string | null> {
-  const list = await stripeRequest<{ data: { id: string }[] }>(
-    `customers?email=${encodeURIComponent(email)}&limit=1`,
-  );
-  return list.data[0]?.id ?? null;
 }
 
 function emailFromClaims(claims: Record<string, unknown>): string {
@@ -113,22 +89,11 @@ export const createPortalSession = createServerFn({ method: "POST" })
     return { url: session.url };
   });
 
-export const ADMIN_EMAIL = "charlys_rue@hotmail.com";
-
 export const getReportsAccess = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const email = emailFromClaims(context.claims as Record<string, unknown>);
-    if (email.toLowerCase() === ADMIN_EMAIL) {
-      return { allowed: true, isAdmin: true, subscribed: false };
-    }
-    const customerId = await findCustomerId(email);
-    if (!customerId) return { allowed: false, isAdmin: false, subscribed: false };
-    const subs = await stripeRequest<{ data: { id: string }[] }>(
-      `subscriptions?customer=${customerId}&status=active&limit=1`,
-    );
-    const subscribed = subs.data.length > 0;
-    return { allowed: subscribed, isAdmin: false, subscribed };
+    return getReportsAccessFor(email);
   });
 
 export const deleteAccount = createServerFn({ method: "POST" })
@@ -137,33 +102,7 @@ export const deleteAccount = createServerFn({ method: "POST" })
     cancelSubscription: Boolean(input?.cancelSubscription),
   }))
   .handler(async ({ data, context }) => {
-    const userId = context.userId;
     const email = emailFromClaims(context.claims as Record<string, unknown>);
-
-    if (data.cancelSubscription) {
-      const customerId = await findCustomerId(email);
-      if (customerId) {
-        const subs = await stripeRequest<{ data: { id: string }[] }>(
-          `subscriptions?customer=${customerId}&status=active&limit=100`,
-        );
-        for (const sub of subs.data) {
-          await stripeRequest(`subscriptions/${sub.id}`, { method: "DELETE" });
-        }
-      }
-    }
-
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-
-    await supabaseAdmin.from("transactions").delete().eq("user_id", userId);
-    await supabaseAdmin.from("monthly_budgets").delete().eq("user_id", userId);
-    await supabaseAdmin.from("monthly_snapshots").delete().eq("user_id", userId);
-    await supabaseAdmin.from("transaction_drafts").delete().eq("user_id", userId);
-    await supabaseAdmin.from("analytics_events").delete().eq("user_id", userId);
-    await supabaseAdmin.from("user_roles").delete().eq("user_id", userId);
-    await supabaseAdmin.from("profiles").delete().eq("id", userId);
-
-    const { error } = await supabaseAdmin.auth.admin.deleteUser(userId);
-    if (error) throw new Error(error.message);
-
+    await deleteUserAccount(context.userId, email, data.cancelSubscription);
     return { ok: true };
   });

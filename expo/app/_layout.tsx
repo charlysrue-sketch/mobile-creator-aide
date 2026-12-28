@@ -6,7 +6,7 @@ import { Stack, ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
-import { Platform } from "react-native";
+import { Platform, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
@@ -15,9 +15,12 @@ import { LovablePreviewTextSelection } from "../components/lovable-preview-text-
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
 import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
+import { LovableApiGate } from "../components/lovable-api-gate";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
-import { navigationThemes, useAppColorScheme } from "../lib/theme";
+import { LanguageProvider, useLanguage } from "../lib/i18n";
+import { useSession } from "../lib/session";
+import { navigationThemes, useAppColorScheme, useThemeColors } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
@@ -54,6 +57,33 @@ export const unstable_settings = {
   },
 };
 
+// Signed-in people get the app; everyone else gets the sign-in screen.
+function AppStack() {
+  const { t } = useLanguage();
+  const colors = useThemeColors();
+  const { userId, loading } = useSession();
+  if (loading) return <View style={{ flex: 1, backgroundColor: colors.background }} />;
+  const pushed = {
+    headerShown: true,
+    headerShadowVisible: false,
+    headerBackButtonDisplayMode: "minimal" as const,
+    headerStyle: Platform.OS === "web" ? { backgroundColor: colors.background } : undefined,
+    contentStyle: { backgroundColor: colors.background },
+  };
+  return (
+    <Stack screenOptions={{ headerShown: false, ...platformStackOptions }}>
+      <Stack.Protected guard={userId !== null}>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="entry" options={{ ...pushed, title: t("entry.new") }} />
+        <Stack.Screen name="settings" options={{ ...pushed, title: t("settings.title") }} />
+      </Stack.Protected>
+      <Stack.Protected guard={userId === null}>
+        <Stack.Screen name="sign-in" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   const scheme = useAppColorScheme();
   const entranceReady = useEntranceReady();
@@ -86,12 +116,11 @@ export default function RootLayout() {
                 <OSBridge />
                 <StatusBar style="auto" />
                 <ExpandHost>
-                  <Stack
-                    screenOptions={{
-                      headerShown: false,
-                      ...platformStackOptions,
-                    }}
-                  />
+                  <LanguageProvider>
+                    <LovableApiGate>
+                      <AppStack />
+                    </LovableApiGate>
+                  </LanguageProvider>
                 </ExpandHost>
                 <ToastHost />
               </ThemeProvider>

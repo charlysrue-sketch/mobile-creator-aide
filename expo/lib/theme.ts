@@ -13,36 +13,36 @@ export const hairline = StyleSheet.hairlineWidth;
 // Hex mirror of the RGB channels in global.css — change a token in both places.
 export const palette = {
   light: {
-    background: "#f2f2f7",
-    foreground: "#000000",
+    background: "#fafaf8",
+    foreground: "#0b1628",
     card: "#ffffff",
-    cardForeground: "#000000",
-    primary: "#0040dd",
+    cardForeground: "#0b1628",
+    primary: "#2c8736",
     primaryForeground: "#ffffff",
-    secondary: "#e5e5ea",
-    secondaryForeground: "#000000",
-    muted: "#e5e5ea",
-    mutedForeground: "#5c5c61",
-    destructive: "#d70015",
+    secondary: "#e7f2e6",
+    secondaryForeground: "#254326",
+    muted: "#ecebe6",
+    mutedForeground: "#56647a",
+    destructive: "#d40924",
     destructiveForeground: "#ffffff",
-    border: "#e7e7e8",
-    input: "#e5e5ea",
+    border: "#e3e2dc",
+    input: "#efeee9",
   },
   dark: {
-    background: "#000000",
-    foreground: "#ffffff",
-    card: "#1c1c1e",
-    cardForeground: "#ffffff",
-    primary: "#409cff",
-    primaryForeground: "#000000",
-    secondary: "#2c2c2e",
-    secondaryForeground: "#ffffff",
-    muted: "#2c2c2e",
-    mutedForeground: "#98989d",
-    destructive: "#ff453a",
-    destructiveForeground: "#000000",
-    border: "#38383a",
-    input: "#2c2c2e",
+    background: "#09120b",
+    foreground: "#eef4ee",
+    card: "#121e14",
+    cardForeground: "#eef4ee",
+    primary: "#5bbe62",
+    primaryForeground: "#061308",
+    secondary: "#1c2b1f",
+    secondaryForeground: "#eef4ee",
+    muted: "#1c2b1f",
+    mutedForeground: "#a4b7a7",
+    destructive: "#fa6863",
+    destructiveForeground: "#1a0504",
+    border: "#253127",
+    input: "#1c2b1f",
   },
 } as const;
 
@@ -88,3 +88,13 @@ export const navigationThemes: Record<ColorScheme, Theme> = {
   light: navigationTheme("light", DefaultTheme),
   dark: navigationTheme("dark", DarkTheme),
 };
+
+// Cresia's own tones beyond the semantic set: the header band and the income, expense and warning marks.
+export const brand = {
+  light: { bandTop: "#237a2d", bandMid: "#2c8736", onBand: "#ffffff", income: "#2c8736", expense: "#c53637", warning: "#8f5f00", mark: "#68ae8c" },
+  dark: { bandTop: "#0d4a22", bandMid: "#0d4a22", onBand: "#ffffff", income: "#5bbe62", expense: "#fa6863", warning: "#edb345", mark: "#68ae8c" },
+} as const;
+
+export function useBrand() {
+  return brand[useAppColorScheme()];
+}

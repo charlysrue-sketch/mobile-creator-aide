@@ -24,6 +24,15 @@ import { Route as TransactionsRouteImport } from './routes/transactions'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin.analytics'
 import { Route as TransactionsIndexRouteImport } from './routes/transactions.index'
 import { Route as TransactionsNewRouteImport } from './routes/transactions.new'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicAnalysisRouteImport } from './routes/api/public/analysis'
+import { Route as ApiPublicBudgetsRouteImport } from './routes/api/public/budgets'
+import { Route as ApiPublicCategoriesRouteImport } from './routes/api/public/categories'
+import { Route as ApiPublicLegalRouteImport } from './routes/api/public/legal'
+import { Route as ApiPublicProfileRouteImport } from './routes/api/public/profile'
+import { Route as ApiPublicTransactionsRouteImport } from './routes/api/public/transactions'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicTransactionsIdRouteImport } from './routes/api/public/transactions.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -100,6 +109,51 @@ const TransactionsNewRoute = TransactionsNewRouteImport.update({
   path: '/new',
   getParentRoute: () => TransactionsRoute,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAnalysisRoute = ApiPublicAnalysisRouteImport.update({
+  id: '/api/public/analysis',
+  path: '/api/public/analysis',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBudgetsRoute = ApiPublicBudgetsRouteImport.update({
+  id: '/api/public/budgets',
+  path: '/api/public/budgets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCategoriesRoute = ApiPublicCategoriesRouteImport.update({
+  id: '/api/public/categories',
+  path: '/api/public/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLegalRoute = ApiPublicLegalRouteImport.update({
+  id: '/api/public/legal',
+  path: '/api/public/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProfileRoute = ApiPublicProfileRouteImport.update({
+  id: '/api/public/profile',
+  path: '/api/public/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTransactionsRoute = ApiPublicTransactionsRouteImport.update({
+  id: '/api/public/transactions',
+  path: '/api/public/transactions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTransactionsIdRoute = ApiPublicTransactionsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicTransactionsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -117,6 +171,15 @@ export interface FileRoutesByFullPath {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/transactions/new': typeof TransactionsNewRoute
   '/transactions/': typeof TransactionsIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/analysis': typeof ApiPublicAnalysisRoute
+  '/api/public/budgets': typeof ApiPublicBudgetsRoute
+  '/api/public/categories': typeof ApiPublicCategoriesRoute
+  '/api/public/legal': typeof ApiPublicLegalRoute
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/transactions': typeof ApiPublicTransactionsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/transactions/$id': typeof ApiPublicTransactionsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -133,6 +196,15 @@ export interface FileRoutesByTo {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/transactions/new': typeof TransactionsNewRoute
   '/transactions': typeof TransactionsIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/analysis': typeof ApiPublicAnalysisRoute
+  '/api/public/budgets': typeof ApiPublicBudgetsRoute
+  '/api/public/categories': typeof ApiPublicCategoriesRoute
+  '/api/public/legal': typeof ApiPublicLegalRoute
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/transactions': typeof ApiPublicTransactionsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/transactions/$id': typeof ApiPublicTransactionsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -151,6 +223,15 @@ export interface FileRoutesById {
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/transactions/new': typeof TransactionsNewRoute
   '/transactions/': typeof TransactionsIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/analysis': typeof ApiPublicAnalysisRoute
+  '/api/public/budgets': typeof ApiPublicBudgetsRoute
+  '/api/public/categories': typeof ApiPublicCategoriesRoute
+  '/api/public/legal': typeof ApiPublicLegalRoute
+  '/api/public/profile': typeof ApiPublicProfileRoute
+  '/api/public/transactions': typeof ApiPublicTransactionsRouteWithChildren
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/transactions/$id': typeof ApiPublicTransactionsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -170,6 +251,15 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/transactions/new'
     | '/transactions/'
+    | '/api/public/account'
+    | '/api/public/analysis'
+    | '/api/public/budgets'
+    | '/api/public/categories'
+    | '/api/public/legal'
+    | '/api/public/profile'
+    | '/api/public/transactions'
+    | '/api/public/version'
+    | '/api/public/transactions/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -186,6 +276,15 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/transactions/new'
     | '/transactions'
+    | '/api/public/account'
+    | '/api/public/analysis'
+    | '/api/public/budgets'
+    | '/api/public/categories'
+    | '/api/public/legal'
+    | '/api/public/profile'
+    | '/api/public/transactions'
+    | '/api/public/version'
+    | '/api/public/transactions/$id'
   id:
     | '__root__'
     | '/'
@@ -203,6 +302,15 @@ export interface FileRouteTypes {
     | '/admin/analytics'
     | '/transactions/new'
     | '/transactions/'
+    | '/api/public/account'
+    | '/api/public/analysis'
+    | '/api/public/budgets'
+    | '/api/public/categories'
+    | '/api/public/legal'
+    | '/api/public/profile'
+    | '/api/public/transactions'
+    | '/api/public/version'
+    | '/api/public/transactions/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -219,6 +327,14 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   TransactionsRoute: typeof TransactionsRouteWithChildren
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicAnalysisRoute: typeof ApiPublicAnalysisRoute
+  ApiPublicBudgetsRoute: typeof ApiPublicBudgetsRoute
+  ApiPublicCategoriesRoute: typeof ApiPublicCategoriesRoute
+  ApiPublicLegalRoute: typeof ApiPublicLegalRoute
+  ApiPublicProfileRoute: typeof ApiPublicProfileRoute
+  ApiPublicTransactionsRoute: typeof ApiPublicTransactionsRouteWithChildren
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -328,6 +444,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TransactionsNewRouteImport
       parentRoute: typeof TransactionsRoute
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/analysis': {
+      id: '/api/public/analysis'
+      path: '/api/public/analysis'
+      fullPath: '/api/public/analysis'
+      preLoaderRoute: typeof ApiPublicAnalysisRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/budgets': {
+      id: '/api/public/budgets'
+      path: '/api/public/budgets'
+      fullPath: '/api/public/budgets'
+      preLoaderRoute: typeof ApiPublicBudgetsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/categories': {
+      id: '/api/public/categories'
+      path: '/api/public/categories'
+      fullPath: '/api/public/categories'
+      preLoaderRoute: typeof ApiPublicCategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/legal': {
+      id: '/api/public/legal'
+      path: '/api/public/legal'
+      fullPath: '/api/public/legal'
+      preLoaderRoute: typeof ApiPublicLegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/profile': {
+      id: '/api/public/profile'
+      path: '/api/public/profile'
+      fullPath: '/api/public/profile'
+      preLoaderRoute: typeof ApiPublicProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/transactions': {
+      id: '/api/public/transactions'
+      path: '/api/public/transactions'
+      fullPath: '/api/public/transactions'
+      preLoaderRoute: typeof ApiPublicTransactionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/transactions/$id': {
+      id: '/api/public/transactions/$id'
+      path: '/$id'
+      fullPath: '/api/public/transactions/$id'
+      preLoaderRoute: typeof ApiPublicTransactionsIdRouteImport
+      parentRoute: typeof ApiPublicTransactionsRoute
+    }
   }
 }
 
@@ -345,6 +524,19 @@ const TransactionsRouteWithChildren = TransactionsRoute._addFileChildren(
   TransactionsRouteChildren,
 )
 
+interface ApiPublicTransactionsRouteChildren {
+  ApiPublicTransactionsIdRoute: typeof ApiPublicTransactionsIdRoute
+}
+
+const ApiPublicTransactionsRouteChildren: ApiPublicTransactionsRouteChildren = {
+  ApiPublicTransactionsIdRoute: ApiPublicTransactionsIdRoute,
+}
+
+const ApiPublicTransactionsRouteWithChildren =
+  ApiPublicTransactionsRoute._addFileChildren(
+    ApiPublicTransactionsRouteChildren,
+  )
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRoute: AuthRoute,
@@ -359,6 +551,14 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   TransactionsRoute: TransactionsRouteWithChildren,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicAnalysisRoute: ApiPublicAnalysisRoute,
+  ApiPublicBudgetsRoute: ApiPublicBudgetsRoute,
+  ApiPublicCategoriesRoute: ApiPublicCategoriesRoute,
+  ApiPublicLegalRoute: ApiPublicLegalRoute,
+  ApiPublicProfileRoute: ApiPublicProfileRoute,
+  ApiPublicTransactionsRoute: ApiPublicTransactionsRouteWithChildren,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
