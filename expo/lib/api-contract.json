@@ -738,11 +738,12 @@
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/lib/ai-analysis.server.ts": "sha256:3fbc05bb240a0dbc95cee86c2b58345ebfcb09f3dd75a630be321d1f0e1b3472",
-    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
-    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-auth.server.ts": "sha256:c12e6943f3a7e396340aff50f630e1f78ec789352ce58ed69c778f0b11e953cc",
+    "src/lib/api-route.ts": "sha256:fabfcda897ac0e5479e85ec6c8ea0939a3d89058eb8966cede6b41ce746247c0",
     "src/lib/api-schemas/finance.ts": "sha256:84076684617981ef79fdd81f4a702171576a3332828283c4ad8f4d5067ce8927",
     "src/lib/billing.server.ts": "sha256:84e8bdd56d203e053d710c9d3e22c3fa3f44e2755b359f5592068acbe2d5c998",
     "src/lib/mobile-finance.server.ts": "sha256:3d985aa284bd4f9b6f039d02806351cbdacad28d43b22e3566479f26478b9c7b",
+    "src/lib/supabase-auth-api.server.ts": "sha256:ef4eb2aba0cab401a98c3f07bc1e8b3a748971547d926c8e2f48db452efbd640",
     "src/routes/api/public/account.ts": "sha256:38660b1d320787ca45b1e2ec563b8875c941dd5845a1668f86e98ef8a948c290",
     "src/routes/api/public/analysis.ts": "sha256:bc396bfc7214f45b4efee5d62fb598fd153202ebce9d84cacfd49a9ba067e67b",
     "src/routes/api/public/budgets.ts": "sha256:a3c6079dc877f3adff3dd4b4d246a93019abe45725cb10c799892f0da63ba5d0",
@@ -751,6 +752,7 @@
     "src/routes/api/public/profile.ts": "sha256:2b647c75959678d56e27b16c77d0490ed7d594e7774ccc035a28d260e33d59b4",
     "src/routes/api/public/transactions.$id.ts": "sha256:2ef9bff0d696e94ccde70bdb4227dd78eb6966fc84267bfd3a46dd86a9f0712b",
     "src/routes/api/public/transactions.ts": "sha256:10bf3b247a33b0106db700ed73618416498aa7882035aad7cd75c83da7abe4b2",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/start.ts": "sha256:14a377e6b881f57c252819c5c5d254f89d8c916f0090837224df4a8d5a0f608e"
   }
 }

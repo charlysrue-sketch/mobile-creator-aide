@@ -8,10 +8,10 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useLanguage, type Key } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
-import { signIn, SignInUnavailableError, signUp } from "@/lib/session";
+import { ConfirmEmailError, signIn, signUp } from "@/lib/session";
 
 function problem(error: unknown): Key {
-  if (error instanceof SignInUnavailableError) return "auth.notReady";
+  if (error instanceof ConfirmEmailError) return "auth.confirm";
   const message = error instanceof Error ? error.message.toLowerCase() : "";
   if (message.includes("invalid login")) return "auth.errInvalid";
   if (message.includes("already registered") || message.includes("already exists")) return "auth.errExists";
